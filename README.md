@@ -576,26 +576,7 @@ These considerations shaped many design decisions throughout development.
 
 # 📚 Lessons Learned
 
-AtlasPhysics has been one of the most valuable learning experiences in my programming journey.
-
-Throughout development, I strengthened my understanding of:
-
-- Modern JavaScript
-- DOM manipulation
-- HTML5 Canvas
-- SVG graphics
-- Interactive user interfaces
-- Educational software design
-- Physics visualization
-- Software architecture
-- Project organization
-- Debugging complex interactions
-
-Perhaps the biggest lesson was learning that software development is an iterative process.
-
-Many systems were redesigned multiple times as new challenges emerged and better solutions were discovered.
-
-Building AtlasPhysics reinforced the importance of experimentation, continuous improvement, and writing maintainable code rather than simply making something work.
+AtlasPhysics has been one of the most valuable learning experiences of my high school years. Throughout its development, I deepened my understanding of educational software design, iterative product development, interactive simulations, debugging, project organization, and the process of transforming an idea into a working educational platform.
 
 ---
 
