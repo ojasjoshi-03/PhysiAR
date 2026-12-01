@@ -81,6 +81,9 @@ html {
     top: 0;
     left: 0;
     z-index: 1;
+}
+
+#canvas-container canvas {
     touch-action: none;
 }
 
@@ -1757,6 +1760,22 @@ input[type="range"]::-webkit-slider-thumb {
         display: none;
     }
 
+    #physics-lab-view .top-navbar .nav-group:last-child {
+        display: flex;
+        justify-content: flex-end;
+    }
+
+    #tools-submenu {
+        flex-direction: column !important;
+        right: 0 !important;
+        top: calc(100% + 8px) !important;
+        transform: none !important;
+        animation: none !important;
+    }
+
+    #tools-submenu .exp-btn-container { width: 170px; }
+    #tools-submenu .exp-btn-text { opacity: 1; }
+
     #margin-notebook-label {
         display: none;
     }
@@ -1785,7 +1804,7 @@ input[type="range"]::-webkit-slider-thumb {
         width: min(300px, calc(100vw - 24px));
     }
 
-    .ui-btn span {
+    .top-navbar .ui-btn span {
         display: none;
     }
 
@@ -2167,3 +2186,28 @@ input[type="range"]::-webkit-slider-thumb {
         font-size: 0.82rem;
     }
 }
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg-paper: #202530;
+    --bg-surface: #2b3240;
+    --bg-surface-hover: #3a4558;
+    --ink: #f5f0e4;
+    --ink-muted: #bec8d6;
+    --rule: #586474;
+    --grid-line: rgba(190, 200, 214, .12);
+    --blue: #a9bcff;
+    --blue-hover: #bacaff;
+    --vermilion: #ffa698;
+    --success: #a4dfb8;
+}
+
+[data-theme="dark"] :is(.sheet-btn, .ui-btn, .entry-diagram, .proj-panel, #graph-overlay) {
+    background-color: var(--bg-surface);
+    color: var(--ink);
+}
+[data-theme="dark"] :is(.sheet-btn-primary, .proj-launch-btn) {
+    background: var(--blue);
+    color: var(--bg-paper);
+}
+[data-theme="dark"] .entry-diagram svg { background: #f5f0e4; }

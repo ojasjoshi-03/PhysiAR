@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Get Hiro Marker · PhysiAR</title>
+    <style>
+        body { margin: 24px; color: #222421; background: #fff; font: 1rem system-ui, sans-serif; }
+        main { max-width: 32rem; margin: auto; }
+        img { display: block; width: min(100%, 100mm); height: auto; margin: 12mm auto; }
+        .paper { padding: 6mm; background: white; }
+        @media print { .instructions { display: none; } }
+    </style>
+</head>
+<body>
+    <main>
+        <div class="instructions">
+            <h1>Get Hiro Marker</h1>
+            <p>Print the marker or open it on a second device. Leave the full black border and white margin visible.</p>
+            <button type="button" onclick="window.print()">Print Marker</button>
+            <a href="assets/hiro.png" download>Download Hiro PNG</a>
+        </div>
+        <div class="paper"><img src="assets/hiro.png" alt="Official Hiro marker"></div>
+    </main>
+</body>
+</html>

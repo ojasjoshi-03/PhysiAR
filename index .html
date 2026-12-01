@@ -11,6 +11,7 @@
         href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@600;700&family=IBM+Plex+Mono:wght@400;500;600;700&family=Instrument+Sans:wght@400;500;600;700&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
+    <script src="js/theme.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
 </head>
 
@@ -144,6 +145,10 @@
             <!-- Secondary Link & About/Credits -->
             <footer class="sheet-footer">
                 <div class="sheet-secondary-row">
+                    <a class="sheet-btn" href="hiro-marker.html" target="_blank" rel="noopener">Get Hiro Marker</a>
+                    <button class="sheet-btn" type="button" data-theme-toggle>Dark Mode</button>
+                </div>
+                <div class="sheet-secondary-row">
                     <span class="sheet-secondary-label">Additional Apparatus:</span>
                     <button type="button" class="sheet-text-link" onclick="openPhysiqueView()">
                         Mechanics Sandbox (Inclined Plane, Springs &amp; Vectors) →
@@ -187,6 +192,8 @@
             <div class="nav-group">
                 <button class="ui-btn danger-zone" onclick="returnToMainMenuFromElec()"
                     aria-label="Return to experiment catalog">📁 <span>Catalog</span></button>
+                <button class="ui-btn" type="button" data-theme-toggle>Dark Mode</button>
+                <button class="ui-btn" type="button" onclick="viewCircuitInAR()">View My Circuit in AR</button>
                 <button class="ui-btn" onclick="clearElectricityWorkspace()" aria-label="Clear the circuit">🗑️
                     <span>Clear Circuit</span></button>
                 <div id="elec-settings-wrap">
@@ -364,6 +371,7 @@
             <div class="nav-group">
                 <button class="ui-btn danger-zone" onclick="returnToMainMenu()"
                     aria-label="Return to experiment catalog">📁 <span>Catalog</span></button>
+                <button class="ui-btn" type="button" data-theme-toggle>Dark Mode</button>
                 <button id="btn-settings" class="ui-btn" onclick="openSettings()">⚙️ <span
                         id="lbl-nav-set">Settings</span></button>
                 <button id="btn-play-pause" class="ui-btn" onclick="togglePlayPause()">⏸️ <span

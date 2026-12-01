@@ -2,8 +2,10 @@
     const byId = id => document.getElementById(id);
     const experiments = LabARExperiments;
     const requested = new URLSearchParams(location.search).get('experiment');
-    const experiment = Object.hasOwn(experiments, requested) ? experiments[requested] : experiments.incline;
+    const isCircuit = requested === 'my-circuit';
+    const experiment = isCircuit ? CircuitAR.create() : Object.hasOwn(experiments, requested) ? experiments[requested] : experiments.incline;
     const isBench = experiment === experiments.electricity;
+    const continuousMotion = isBench || isCircuit;
     const scene = document.querySelector('a-scene');
     const marker = byId('hiro-marker');
     const root = byId('apparatus-root');
@@ -34,6 +36,21 @@
     circuitState.hidden = presets.hidden = !isBench;
     run.hidden = !experiment.action && !isBench;
     run.textContent = experiment.action || '';
+
+    if (isCircuit) {
+        const backLink = byId('ar-back');
+        backLink.href = 'index%20.html?lab=circuit';
+        backLink.textContent = '← Builder';
+        byId('reset').hidden = true;
+        byId('circuit-readings').hidden = !experiment.readings.length;
+        for (const [label, value] of experiment.readings) {
+            const term = document.createElement('dt');
+            term.textContent = label;
+            const reading = document.createElement('dd');
+            reading.textContent = value;
+            byId('circuit-reading-list').append(term, reading);
+        }
+    }
 
     for (const [key, input] of Object.entries(experiment.inputs)) {
         if (!input.label) continue;
@@ -108,14 +125,14 @@
             root.setObject3D('apparatus', apparatus.group);
             updateMotion = experiment.draw(apparatus, values, model);
             updateMotion?.(0);
-            if (isBench && updateMotion && tracked) scheduleFrame();
+            if (continuousMotion && updateMotion && tracked) scheduleFrame();
         }
         showStatus();
     }
 
     function tick(time) {
-        if (!tracked || !updateMotion || (!isBench && !running)) return;
-        const duration = isBench ? Infinity : model.duration;
+        if (!tracked || !updateMotion || (!continuousMotion && !running)) return;
+        const duration = continuousMotion ? Infinity : model.duration;
         if (previousTime !== undefined) elapsed = Math.min(duration, elapsed + (time - previousTime) / 1000);
         previousTime = time;
         updateMotion(elapsed);
@@ -141,7 +158,7 @@
         tracked = cameraReady = true;
         previousTime = undefined;
         showStatus();
-        if (running || (isBench && updateMotion)) scheduleFrame();
+        if (running || (continuousMotion && updateMotion)) scheduleFrame();
     });
     marker.addEventListener('markerLost', () => {
         tracked = false;
@@ -180,6 +197,7 @@
 
     settings.addEventListener('submit', event => {
         event.preventDefault();
+        if (!settings.reportValidity()) return;
         for (const [key, field] of Object.entries(fields)) values[key] = field.valueAsNumber;
         appliedOrientation = orientation.value;
         const upright = appliedOrientation === 'upright';
@@ -257,6 +275,32 @@
             pin: (position, color) => mesh(new three.SphereGeometry(0.022, 12, 8), position, color),
             link,
             placeLink,
+            currentFlow(path, depth, count) {
+                const segments = [];
+                let length = 0;
+                for (let i = 1; i < path.length; i++) {
+                    const [x, y] = path[i - 1];
+                    const dx = path[i][0] - x;
+                    const dy = path[i][1] - y;
+                    const size = Math.hypot(dx, dy);
+                    if (!size) continue;
+                    segments.push({ x, y, dx, dy, size, start: length, end: length + size });
+                    length += size;
+                }
+                if (!length) return;
+                const arrowLength = Math.min(0.055, length / 2);
+                const travel = length - arrowLength;
+                const speed = 0.28;
+                const arrows = Array.from({ length: count ?? Math.ceil(length / 0.32) }, () =>
+                    this.arrow([-arrowLength / 2, 0, 0], 0, arrowLength, '#fff19c'));
+                return time => arrows.forEach((arrow, index) => {
+                    const distance = arrowLength / 2 + (time * speed + index * travel / arrows.length) % travel;
+                    const segment = segments.find(part => distance < part.end);
+                    const fraction = (distance - segment.start) / segment.size;
+                    arrow.position.set(segment.x + segment.dx * fraction, segment.y + segment.dy * fraction, depth);
+                    arrow.rotation.z = Math.atan2(segment.dy, segment.dx);
+                });
+            },
             arrow(start, degrees, length, color) {
                 const angle = degrees * Math.PI / 180;
                 const head = Math.min(0.042, length * 0.65);

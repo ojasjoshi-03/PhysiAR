@@ -45,7 +45,7 @@ const translations = {
         navTools: "Experiments",
         toggle: "Français", titleSet: "Laboratory Parameters", subSet: "Adjust physics constants and environment options",
         grav: "Gravity", rest: "Restitution (Bounciness)", fric: "Friction", angle: "Ramp Angle", close: "Apply & Return to Lab",
-        graph: "Real-time Speed (m/s)", graphHooke: "Hooke's Law (Tension vs Stretch)", legGrav: "Gravity (P)", legReact: "Reaction (R)", legVel: "Velocity (V)", legTension: "Tension (T)",
+        graph: "Real-time Speed (m/s)", graphHooke: "Spring force over time (N)", legGrav: "Gravity (P)", legReact: "Reaction (R)", legVel: "Velocity (V)", legTension: "Spring force",
         showRuler: "Show Ground Ruler",
         titleSetLabel: "Laboratory Parameters", subSetLabel: "Adjust physics constants and environment options",
         lblClose: "Apply & Return to Lab",
@@ -87,7 +87,7 @@ const translations = {
         navTools: "Expériences",
         toggle: "English", titleSet: "Paramètres du Laboratoire", subSet: "Ajuster les constantes physiques de l'environnement",
         grav: "Gravité", rest: "Restitution (Rebond)", fric: "Friction (Frottement)", angle: "Angle du Plan", close: "Appliquer & Retourner",
-        graph: "Vitesse en Temps Réel (m/s)", graphHooke: "Loi de Hooke (Tension vs Allongement)", legGrav: "Poids (P)", legReact: "Réaction (R)", legVel: "Vitesse (V)", legTension: "Tension (T)",
+        graph: "Vitesse en Temps Réel (m/s)", graphHooke: "Force du ressort au cours du temps (N)", legGrav: "Poids (P)", legReact: "Réaction (R)", legVel: "Vitesse (V)", legTension: "Force du ressort",
         showRuler: "Afficher la règle au sol",
         lblClose: "Appliquer & Retourner",
         tutorialPrev: "Préc.", tutorialNext: "Suivant", tutorialFinish: "Terminer",
@@ -319,9 +319,11 @@ window.addEventListener('click', () => {
 }, { once: true });
 
 // --- 3. Initialisation de Matter.js ---
-const { Engine, Render, Runner, Bodies, Composite, Mouse, MouseConstraint, Vector, Query, Constraint } = Matter;
+const { Engine, Render, Runner, Bodies, Composite, Vector, Query, Constraint } = Matter;
 const engine = Engine.create();
 const world = engine.world;
+const labPixelsPerMeter = 80;
+world.gravity.scale = labPixelsPerMeter / 1e6;
 const container = document.getElementById('canvas-container');
 
 const render = Render.create({
@@ -341,38 +343,46 @@ Runner.run(runner, engine);
 // SELECTION D'UN OBJET AVEC LA SOURIS
 // ======================================================
 
-render.canvas.addEventListener("mousedown", function (event) {
-
+let drag;
+function canvasPoint(event) {
     const rect = render.canvas.getBoundingClientRect();
-
-    const mousePosition = {
-        x: event.clientX - rect.left,
-        y: event.clientY - rect.top
+    return {
+        x: render.bounds.min.x + (event.clientX - rect.left) / rect.width * (render.bounds.max.x - render.bounds.min.x),
+        y: render.bounds.min.y + (event.clientY - rect.top) / rect.height * (render.bounds.max.y - render.bounds.min.y)
     };
+}
 
-    const allBodies = Composite.allBodies(world);
+function stopDrag(event) {
+    if (!drag || (event?.pointerId !== undefined && event.pointerId !== drag.id)) return;
+    const { id, joint } = drag;
+    drag = null;
+    Composite.remove(world, joint);
+    if (render.canvas.hasPointerCapture(id)) render.canvas.releasePointerCapture(id);
+}
 
-    const clicked = Matter.Query.point(allBodies, mousePosition);
-
-    if (clicked.length > 0) {
-
-        if (!clicked[0].isStatic) {
-
-            activeObject = clicked[0];
-
-            AudioSys.playTick(1200, 0.08);
-
-        }
-
-    }
-
+render.canvas.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0 || drag) return;
+    const point = canvasPoint(event);
+    const body = Query.point(Composite.allBodies(world), point).reverse().find(item => !item.isStatic);
+    if (!body) return;
+    activeObject = body;
+    Matter.Sleeping.set(body, false);
+    AudioSys.playTick(1200, 0.08);
+    const joint = Constraint.create({
+        pointA: point, bodyB: body, pointB: Vector.sub(point, body.position),
+        length: 0, stiffness: 0.15, render: { visible: false }
+    });
+    Composite.add(world, joint);
+    drag = { id: event.pointerId, joint };
+    render.canvas.setPointerCapture(event.pointerId);
 });
-const mouse = Mouse.create(render.canvas);
-const mouseConstraint = MouseConstraint.create(engine, {
-    mouse: mouse, constraint: { stiffness: 0.15, render: { visible: false } }
+render.canvas.addEventListener('pointermove', event => {
+    if (drag?.id === event.pointerId) drag.joint.pointA = canvasPoint(event);
 });
-Composite.add(world, mouseConstraint);
-render.mouse = mouse; // Sync mouse scaling factors perfectly
+for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+    render.canvas.addEventListener(type, stopDrag);
+}
+window.addEventListener('blur', stopDrag);
 
 // --- 4. System & Workspace Controllers ---
 function resizeCanvas() {
@@ -391,12 +401,7 @@ function resizeCanvas() {
 
     Render.setPixelRatio(render, ratio);
 
-    // --- FIXED: INTERACTION SCROLL OFFSET SOLUTION FOR SAFARI & RETINA HIGH-DPI ---
-    if (mouse) {
-        mouse.scale.x = 1.0;
-        mouse.scale.y = 1.0;
-    }
-
+    stopDrag();
     render.bounds.min.x = 0;
     render.bounds.min.y = 0;
     render.bounds.max.x = w;
@@ -418,6 +423,7 @@ function resizeCanvas() {
 window.addEventListener('resize', resizeCanvas);
 
 function clearEnvironment() {
+    stopDrag();
     AudioSys.playTick(350, 0.2);
     const constraints = Composite.allConstraints(world);
     constraints.forEach(c => {
@@ -449,6 +455,10 @@ function toggleToolsMenu() {
     }
 }
 
+document.getElementById('tools-submenu').addEventListener('click', event => {
+    if (event.target.closest('.exp-btn-container')) event.currentTarget.style.display = 'none';
+}, true);
+
 // --- Dedicated Projectile Motion Module ---
 const ProjectileExperiment = {
     active: false,
@@ -459,9 +469,6 @@ const ProjectileExperiment = {
     isAnimating: false,
     hasLanded: false,
     currentBall: null,
-    scale: 80,
-    originX: 120,
-    groundY: 0,
 
     getPlotBounds() {
         const panelEl = document.getElementById('projectile-panel');
@@ -482,9 +489,6 @@ const ProjectileExperiment = {
         if (submenu) submenu.style.display = 'none';
         const graphOverlay = document.getElementById('graph-overlay');
         if (graphOverlay) graphOverlay.style.display = 'none';
-        const bounds = this.getPlotBounds();
-        this.groundY = bounds.groundY;
-        this.originX = bounds.originX;
         AudioSys.playTick(900, 0.08);
     },
 
@@ -549,16 +553,6 @@ const ProjectileExperiment = {
         if (resTime) resTime.textContent = `${this.model.flightTime.toFixed(2)} s`;
         if (resHeight) resHeight.textContent = `${this.model.peakHeight.toFixed(2)} m`;
         if (resRange) resRange.textContent = `${this.model.range.toFixed(2)} m`;
-
-        // Calculate viewport-aware pixel scale so the entire trajectory fits above the instrument strip
-        const bounds = this.getPlotBounds();
-        this.groundY = bounds.groundY;
-        this.originX = bounds.originX;
-
-        const neededScaleX = this.model.range > 0.05 ? (bounds.availWidth / this.model.range) : 60;
-        const neededScaleY = this.model.peakHeight > 0.05 ? (bounds.availHeight / this.model.peakHeight) : 60;
-        this.scale = Math.min(80, Math.min(neededScaleX, neededScaleY));
-        if (this.scale < 1) this.scale = 1;
 
         this.simTime = 0;
         this.hasLanded = false;
@@ -635,9 +629,12 @@ const ProjectileExperiment = {
     render(ctx) {
         if (!this.active) return;
         const bounds = this.getPlotBounds();
-        const groundY = this.model ? this.groundY : bounds.groundY;
-        const originX = this.model ? this.originX : bounds.originX;
-        const scale = this.model ? this.scale : Math.min(48, Math.max(20, bounds.availWidth / 12));
+        const { groundY, originX } = bounds;
+        const scale = this.model
+            ? Math.min(80, bounds.availWidth / Math.max(this.model.range, 0.05),
+                bounds.availHeight / Math.max(this.model.peakHeight, 0.05))
+            : Math.min(48, Math.max(20, bounds.availWidth / 12));
+        const colors = getComputedStyle(document.documentElement);
 
         ctx.save();
 
@@ -653,7 +650,7 @@ const ProjectileExperiment = {
         const meterStep = (norm < 1.5 ? 1 : (norm < 3.5 ? 2 : (norm < 7.5 ? 5 : 10))) * mag;
 
         // 1. Subtle graph-paper meter gridlines inside plot area
-        ctx.strokeStyle = 'rgba(34, 36, 33, 0.08)';
+        ctx.strokeStyle = colors.getPropertyValue('--grid-line');
         ctx.lineWidth = 1;
         ctx.beginPath();
         for (let mx = meterStep; mx <= maxXMeters; mx += meterStep) {
@@ -669,7 +666,7 @@ const ProjectileExperiment = {
         ctx.stroke();
 
         // 2. Readable X & Y Axes with ticks and IBM Plex Mono labels
-        ctx.strokeStyle = '#222421';
+        ctx.strokeStyle = colors.getPropertyValue('--ink');
         ctx.lineWidth = 1.5;
         ctx.beginPath();
         ctx.moveTo(originX, plotTop);
@@ -677,7 +674,7 @@ const ProjectileExperiment = {
         ctx.lineTo(plotRight, groundY);
         ctx.stroke();
 
-        ctx.fillStyle = '#5E625B';
+        ctx.fillStyle = colors.getPropertyValue('--ink-muted');
         ctx.font = '500 11px "IBM Plex Mono", ui-monospace, monospace';
         ctx.textAlign = 'center';
         for (let mx = 0; mx <= maxXMeters; mx += meterStep) {
@@ -1099,7 +1096,7 @@ function resetSettings() {
 function updateUIValues() {
     if (!domElements.sliderGrav) return;
     const gVal = parseFloat(domElements.sliderGrav.value);
-    engine.gravity.y = gVal / 9.81;
+    engine.gravity.y = gVal;
 
     const gravValEl = domElements.gravVal;
     const restValEl = domElements.restVal;
@@ -1113,7 +1110,7 @@ function updateUIValues() {
     if (fricValEl) fricValEl.innerText = parseFloat(domElements.sliderFric.value).toFixed(2);
     if (angleValEl) angleValEl.innerText = `${domElements.sliderAngle.value}°`;
     if (massValEl) massValEl.innerText = parseFloat(domElements.sliderMass.value).toFixed(2) + ' kg';
-    if (springKValEl) springKValEl.innerText = parseFloat(domElements.sliderSpringK.value).toFixed(2);
+    if (springKValEl) springKValEl.innerText = `${(400 * Number(domElements.sliderSpringK.value)).toFixed(0)} N/m`;
 
     const rest = parseFloat(domElements.sliderRest.value);
     const fric = parseFloat(domElements.sliderFric.value);
@@ -1131,7 +1128,7 @@ function updateUIValues() {
     const constraints = Composite.allConstraints(world);
     constraints.forEach(c => {
         if (c.label === 'spring_constraint') {
-            c.stiffness = parseFloat(domElements.sliderSpringK.value);
+            c.plugin.springK = 400 * Number(domElements.sliderSpringK.value);
         }
     });
 }
@@ -1147,6 +1144,7 @@ function spawnObject(type, customX, customY) {
     const properties = {
         restitution: rest,
         friction: fric,
+        frictionAir: 0,
         density: 0.002,
         render: {
             fillStyle: ink.fill,
@@ -1187,6 +1185,7 @@ function spawnInclinedPlane() {
             lineWidth: 3
         }
     });
+    ramp.friction = fric;
     Composite.add(world, ramp);
 
     if (tutorialActive && tutorialStep === 10) {
@@ -1199,7 +1198,7 @@ function spawnSpringMass() {
     const rest = parseFloat(domElements.sliderRest.value);
     const fric = parseFloat(domElements.sliderFric.value);
     const objectMass = parseFloat(domElements.sliderMass.value);
-    const stiffness = parseFloat(domElements.sliderSpringK.value);
+    const springK = 400 * Number(domElements.sliderSpringK.value);
 
     const spawnX = window.innerWidth / 2;
     const properties = {
@@ -1218,15 +1217,36 @@ function spawnSpringMass() {
     let spring = Constraint.create({
         pointA: { x: spawnX, y: 40 },
         bodyB: block,
-        stiffness: stiffness,
-        damping: 0.05,
+        length: 180,
         label: 'spring_constraint',
         render: { visible: false }
     });
 
+    spring.stiffness = 0;
+    spring.plugin.springK = springK;
     activeObject = block;
     Composite.add(world, [block, spring]);
 }
+
+function springReading(spring) {
+    const offset = Vector.sub(spring.pointA, spring.bodyB.position);
+    const extension = (Vector.magnitude(offset) - spring.length) / labPixelsPerMeter;
+    return { direction: Vector.normalise(offset), extension, force: spring.plugin.springK * extension };
+}
+
+Matter.Events.on(engine, 'beforeUpdate', () => {
+    for (const spring of Composite.allConstraints(world)) {
+        if (spring.label !== 'spring_constraint' || !spring.bodyB) continue;
+        const { direction, force } = springReading(spring);
+        const body = spring.bodyB;
+        const radialSpeed = Vector.dot(Matter.Body.getVelocity(body), direction) * 60 / labPixelsPerMeter;
+        const damping = 0.12 * 2 * Math.sqrt(spring.plugin.springK * body.mass);
+        Matter.Body.applyForce(body, body.position, Vector.mult(direction, (force - damping * radialSpeed) * world.gravity.scale));
+    }
+    for (const body of Composite.allBodies(world)) {
+        if (body.label === 'two_force_plate') body.force.y -= body.mass * world.gravity.y * world.gravity.scale;
+    }
+});
 
 function spawnMomentPlate() {
     AudioSys.playWhoosh();
@@ -1757,19 +1777,18 @@ function renderKinematicGraph() {
     let isSpringActive = false;
 
     const constraints = Composite.allConstraints(world);
-    const spring = constraints.find(c => c.label === 'spring_constraint');
+    const spring = constraints.find(c => c.label === 'spring_constraint' && c.bodyB === activeObject);
 
     if (activeObject && Composite.allBodies(world).includes(activeObject)) {
         if (activeObject.label !== 'inclined_plane' && activeObject.label !== 'two_force_plate' && activeObject.label !== 'three_force_plate') {
-            currentSpeed = Math.sqrt(activeObject.velocity.x ** 2 + activeObject.velocity.y ** 2);
+            currentSpeed = Matter.Body.getSpeed(activeObject) * 60 / labPixelsPerMeter;
         }
 
-        if (spring && spring.bodyB === activeObject) {
+        if (spring) {
             isSpringActive = true;
-            const anchorY = spring.pointA.y;
-            const dy = activeObject.position.y - anchorY;
-            currentStretch = Math.max(0, (dy - 100) / 80); // in meters
-            currentTension = Math.max(0, (dy - 100) * spring.stiffness * 0.95); // Tension in N
+            const reading = springReading(spring);
+            currentStretch = reading.extension;
+            currentTension = reading.force;
         }
     }
 
@@ -1796,18 +1815,21 @@ function renderKinematicGraph() {
 
     // Draw Y-Axis Graduation Numbers inside the graph canvas for exact measurements
     gCtx.save();
-    gCtx.fillStyle = 'rgba(37, 99, 235, 0.5)';
+    gCtx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--ink-muted');
     gCtx.font = '9px monospace';
     gCtx.textAlign = 'left';
 
     if (isSpringActive) {
-        // --- HOOKE'S LAW MODE (Plots T vs Delta l) ---
+        // Positive readings indicate extension, negative readings compression.
         document.getElementById('lbl-graph').innerText = translations[currentLang].graphHooke;
         document.getElementById('val-exact-speed').innerText = `${currentTension.toFixed(2)} N / ${(currentStretch * 100).toFixed(1)} cm`;
 
-        gCtx.fillText("15 N", 6, gCanvas.height - (15 * 6) - 2);
-        gCtx.fillText("10 N", 6, gCanvas.height - (10 * 6) - 2);
-        gCtx.fillText("5 N", 6, gCanvas.height - (5 * 6) - 2);
+        const midline = gCanvas.height / 2;
+        const limit = Math.max(5, Math.ceil(Math.max(...tensionHistory.map(Math.abs)) / 5) * 5);
+        const forceScale = (midline - 12) / limit;
+        gCtx.fillText(`${limit} N`, 6, 11);
+        gCtx.fillText("0 N", 6, midline);
+        gCtx.fillText(`-${limit} N`, 6, gCanvas.height - 4);
         gCtx.restore();
 
         gCtx.beginPath();
@@ -1817,7 +1839,7 @@ function renderKinematicGraph() {
         const step = gCanvas.width / (tensionHistory.length - 1);
         for (let i = 0; i < tensionHistory.length; i++) {
             const x = i * step;
-            const y = gCanvas.height - (tensionHistory[i] * 6);
+            const y = midline - tensionHistory[i] * forceScale;
             if (i === 0) {
                 gCtx.moveTo(x, y);
             } else {
@@ -1886,6 +1908,7 @@ function deleteActiveObject() {
     if (deleteTargetObject) {
         AudioSys.playDelete(); // Dynamic retro zap deletion sweep sound!
         const toDelete = deleteTargetObject;
+        if (drag?.joint.bodyB === toDelete) stopDrag();
 
         // Safely clean constraints attached to this body first
         const constraints = Composite.allConstraints(world);
@@ -1900,6 +1923,10 @@ function deleteActiveObject() {
         if (activeObject === toDelete) activeObject = null;
         deleteTargetObject = null;
     }
+}
+
+function signedTorque(arm, force) {
+    return (arm.y * force.x - arm.x * force.y) / labPixelsPerMeter;
 }
 
 function drawArrow(ctx, fromX, fromY, toX, toY, color, lineWidth = 3) {
@@ -2092,16 +2119,16 @@ Matter.Events.on(render, 'afterRender', () => {
         const endLeft = Vector.add(forcePlate.position, leftSpring.pointB);
         const lenLeft = Vector.magnitude(Vector.sub(startLeft, endLeft));
         const elongationLeft = Math.max(0, lenLeft - leftSpring.length);
-        const forceLeftN = (elongationLeft * leftSpring.stiffness * 0.95).toFixed(1);
+        const forceLeftN = elongationLeft * leftSpring.stiffness * 0.95;
 
         const startRight = rightSpring.pointA;
         const endRight = Vector.add(forcePlate.position, rightSpring.pointB);
         const lenRight = Vector.magnitude(Vector.sub(startRight, endRight));
         const elongationRight = Math.max(0, lenRight - rightSpring.length);
-        const forceRightN = (elongationRight * rightSpring.stiffness * 0.95).toFixed(1);
+        const forceRightN = elongationRight * rightSpring.stiffness * 0.95;
 
-        drawDynamometer(ctx, startLeft.x, startLeft.y, endLeft.x, endLeft.y, "D2 (Left)", forceLeftN);
-        drawDynamometer(ctx, startRight.x, startRight.y, endRight.x, endRight.y, "D1 (Right)", forceRightN);
+        drawDynamometer(ctx, startLeft.x, startLeft.y, endLeft.x, endLeft.y, "D2 (Left)", forceLeftN.toFixed(1));
+        drawDynamometer(ctx, startRight.x, startRight.y, endRight.x, endRight.y, "D1 (Right)", forceRightN.toFixed(1));
 
         ctx.fillStyle = '#dc2626';
         ctx.beginPath();
@@ -2109,25 +2136,29 @@ Matter.Events.on(render, 'afterRender', () => {
         ctx.arc(endRight.x, endRight.y, 4, 0, Math.PI * 2);
         ctx.fill();
 
-        drawArrow(ctx, endLeft.x, endLeft.y, endLeft.x - (parseFloat(forceLeftN) * 8), endLeft.y, '#7c3aed', 3);
-        drawArrow(ctx, endRight.x, endRight.y, endRight.x + (parseFloat(forceRightN) * 8), endRight.y, '#dc2626', 3);
+        const leftVector = Vector.mult(Vector.normalise(Vector.sub(startLeft, endLeft)), forceLeftN);
+        const rightVector = Vector.mult(Vector.normalise(Vector.sub(startRight, endRight)), forceRightN);
+        drawArrow(ctx, endLeft.x, endLeft.y, endLeft.x + leftVector.x * 8, endLeft.y + leftVector.y * 8, '#7c3aed', 3);
+        drawArrow(ctx, endRight.x, endRight.y, endRight.x + rightVector.x * 8, endRight.y + rightVector.y * 8, '#dc2626', 3);
 
         ctx.fillStyle = '#7c3aed';
         ctx.font = "bold 13px 'Chalkboard SE', 'Comic Sans MS', cursive, sans-serif";
-        ctx.fillText("F2", endLeft.x - (parseFloat(forceLeftN) * 8) - 18, endLeft.y - 8);
+        ctx.fillText("F2", endLeft.x + leftVector.x * 8 - 18, endLeft.y + leftVector.y * 8 - 8);
 
         ctx.fillStyle = '#dc2626';
         ctx.font = "bold 13px 'Chalkboard SE', 'Comic Sans MS', cursive, sans-serif";
-        ctx.fillText("F1", endRight.x + (parseFloat(forceRightN) * 8) + 6, endRight.y - 8);
+        ctx.fillText("F1", endRight.x + rightVector.x * 8 + 6, endRight.y + rightVector.y * 8 - 8);
 
         ctx.save();
-        ctx.fillStyle = '#1e293b';
+        ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--ink');
         ctx.font = "bold 15px 'Chalkboard SE', 'Comic Sans MS', cursive, sans-serif";
         ctx.textAlign = 'center';
-        if (Math.abs(parseFloat(forceLeftN) - parseFloat(forceRightN)) < 0.2) {
-            ctx.fillText("Equilibrium Achieved: F1 + F2 = 0  🎉", window.innerWidth / 2, window.innerHeight - 80);
+        const torque = signedTorque(Vector.sub(endLeft, forcePlate.position), leftVector)
+            + signedTorque(Vector.sub(endRight, forcePlate.position), rightVector);
+        if (Vector.magnitude(Vector.add(leftVector, rightVector)) < 0.2 && Math.abs(torque) < 0.05) {
+            ctx.fillText("Estimated balance: balanced", window.innerWidth / 2, window.innerHeight - 80);
         } else {
-            ctx.fillText("Non-Equilibrium: F1 ≠ F2", window.innerWidth / 2, window.innerHeight - 80);
+            ctx.fillText("Estimated balance: unbalanced", window.innerWidth / 2, window.innerHeight - 80);
         }
         ctx.restore();
     }
@@ -2142,24 +2173,24 @@ Matter.Events.on(render, 'afterRender', () => {
         const endLeft = Vector.add(threeForcePlate.position, leftThreeSpring.pointB);
         const lenLeft = Vector.magnitude(Vector.sub(startLeft, endLeft));
         const elongationLeft = Math.max(0, lenLeft - leftThreeSpring.length);
-        const forceLeftN = (elongationLeft * leftThreeSpring.stiffness * 0.95).toFixed(1);
+        const forceLeftN = elongationLeft * leftThreeSpring.stiffness * 0.95;
 
         const startRight = rightThreeSpring.pointA;
         const endRight = Vector.add(threeForcePlate.position, rightThreeSpring.pointB);
         const lenRight = Vector.magnitude(Vector.sub(startRight, endRight));
         const elongationRight = Math.max(0, lenRight - rightThreeSpring.length);
-        const forceRightN = (elongationRight * rightThreeSpring.stiffness * 0.95).toFixed(1);
+        const forceRightN = elongationRight * rightThreeSpring.stiffness * 0.95;
 
         // Draw Dynamometers
-        drawDynamometer(ctx, startLeft.x, startLeft.y, endLeft.x, endLeft.y, "D1 (Left)", forceLeftN);
-        drawDynamometer(ctx, startRight.x, startRight.y, endRight.x, endRight.y, "D2 (Right)", forceRightN);
+        drawDynamometer(ctx, startLeft.x, startLeft.y, endLeft.x, endLeft.y, "D1 (Left)", forceLeftN.toFixed(1));
+        drawDynamometer(ctx, startRight.x, startRight.y, endRight.x, endRight.y, "D2 (Right)", forceRightN.toFixed(1));
 
         // Left & Right Tension force vectors originating at attachment points
         const dirLeft = Vector.normalise(Vector.sub(startLeft, endLeft));
         const dirRight = Vector.normalise(Vector.sub(startRight, endRight));
 
-        const fLeftVector = Vector.mult(dirLeft, parseFloat(forceLeftN) * 15);
-        const fRightVector = Vector.mult(dirRight, parseFloat(forceRightN) * 15);
+        const fLeftVector = Vector.mult(dirLeft, forceLeftN * 15);
+        const fRightVector = Vector.mult(dirRight, forceRightN * 15);
 
         drawArrow(ctx, endLeft.x, endLeft.y, endLeft.x + fLeftVector.x, endLeft.y + fLeftVector.y, '#7c3aed', 3.5);
         drawArrow(ctx, endRight.x, endRight.y, endRight.x + fRightVector.x, endRight.y + fRightVector.y, '#ea580c', 3.5);
@@ -2225,7 +2256,7 @@ Matter.Events.on(render, 'afterRender', () => {
 
         const sf = 5.0;
         const gravityVal = parseFloat(domElements.sliderGrav.value);
-        const pMag = threeForcePlate.mass * (gravityVal / 9.81) * sf;
+        const pMag = threeForcePlate.mass * gravityVal * sf;
         const f1MagX = fLeftVector.x * (sf / 15);
         const f1MagY = fLeftVector.y * (sf / 15);
         const f2MagX = fRightVector.x * (sf / 15);
@@ -2250,13 +2281,18 @@ Matter.Events.on(render, 'afterRender', () => {
         ctx.fillText("F1", (pEndX + f1EndX) / 2 - 15, (pEndY + f1EndY) / 2 + 10);
 
         // 3. Vector F2 (Orange)
-        drawArrow(ctx, f1EndX, f1EndY, oX, oY, '#ea580c', 2.5);
+        const f2EndX = f1EndX + f2MagX;
+        const f2EndY = f1EndY + f2MagY;
+        drawArrow(ctx, f1EndX, f1EndY, f2EndX, f2EndY, '#ea580c', 2.5);
         ctx.fillStyle = '#ea580c';
-        ctx.fillText("F2", (f1EndX + oX) / 2 + 10, (f1EndY + oY) / 2 - 5);
+        ctx.fillText("F2", (f1EndX + f2EndX) / 2 + 10, (f1EndY + f2EndY) / 2 - 5);
 
         ctx.fillStyle = '#16a34a';
         ctx.font = "bold 13px 'Chalkboard SE', 'Comic Sans MS', cursive, sans-serif";
-        ctx.fillText("Σ F = 0 (Fermé)", polyX + 22, polyY + polyH - 15);
+        const net = Math.hypot(f2EndX - oX, f2EndY - oY) / sf;
+        const torque = signedTorque(Vector.sub(endLeft, threeForcePlate.position), Vector.mult(fLeftVector, 1 / 15))
+            + signedTorque(Vector.sub(endRight, threeForcePlate.position), Vector.mult(fRightVector, 1 / 15));
+        ctx.fillText(net < 0.2 && Math.abs(torque) < 0.05 ? 'Estimated balanced' : 'Estimated unbalanced', polyX + 8, polyY + polyH - 15);
         ctx.restore();
     }
 
@@ -2301,63 +2337,20 @@ Matter.Events.on(render, 'afterRender', () => {
         ctx.font = "bold 15px 'Chalkboard SE', 'Comic Sans MS', cursive, sans-serif";
         ctx.fillText('Δ', cx - 5, cy - 12);
 
-        const massLeft = bodies.find(b => b.label === 'moment_mass_left');
-        const massRight = bodies.find(b => b.label === 'moment_mass_right');
-
-        let m1 = 0, m2 = 0;
-        if (!domElements.sliderGrav) return;
-        const gravityVal = parseFloat(domElements.sliderGrav.value);
-
-        if (massLeft) {
-            const d1 = Math.abs(massLeft.position.x - cx) / 80;
-            const f1 = massLeft.mass * (gravityVal / 9.81) * 9.81;
-            m1 = -f1 * d1;
-
-            ctx.beginPath();
-            ctx.moveTo(cx, cy);
-            ctx.lineTo(massLeft.position.x, cy);
-            ctx.strokeStyle = '#ea580c';
-            ctx.lineWidth = 2;
-            ctx.setLineDash([3, 3]);
-            ctx.stroke();
-
-            ctx.fillStyle = '#ea580c';
-            ctx.font = "11px monospace";
-            ctx.fillText(`d1 = ${d1.toFixed(2)}m`, (cx + massLeft.position.x) / 2 - 20, cy - 6);
-        }
-
-        if (massRight) {
-            const d2 = Math.abs(massRight.position.x - cx) / 80;
-            const f2 = massRight.mass * (gravityVal / 9.81) * 9.81;
-            m2 = f2 * d2;
-
-            ctx.beginPath();
-            ctx.moveTo(cx, cy);
-            ctx.lineTo(massRight.position.x, cy);
-            ctx.strokeStyle = '#ea580c';
-            ctx.lineWidth = 2;
-            ctx.setLineDash([3, 3]);
-            ctx.stroke();
-
-            ctx.fillStyle = '#ea580c';
-            ctx.font = "11px monospace";
-            ctx.fillText(`d2 = ${d2.toFixed(2)}m`, (cx + massRight.position.x) / 2 - 20, cy - 6);
-        }
-
-        ctx.fillStyle = '#1e293b';
-        ctx.font = "bold 13px 'Chalkboard SE', 'Comic Sans MS', cursive, sans-serif";
-        ctx.fillText(`M1 = -F1 * d1 = ${m1.toFixed(2)} N.m`, cx - 210, cy + 245);
-        ctx.fillText(`M2 = +F2 * d2 = +${m2.toFixed(2)} N.m`, cx + 45, cy + 245);
-
-        const totalMoment = m1 + m2;
-        ctx.font = "bold 15px 'Chalkboard SE', 'Comic Sans MS', cursive, sans-serif";
-        ctx.fillText("Σ M_Δ = " + totalMoment.toFixed(2) + " N.m", cx - 70, cy + 270);
-
-        if (Math.abs(totalMoment) < 0.05) {
-            ctx.fillStyle = '#16a34a';
-            ctx.font = "bold 14px 'Chalkboard SE', 'Comic Sans MS', cursive, sans-serif";
-            ctx.fillText("Equilibrium Achieved! 🎉", cx - 75, cy - 120);
-        }
+        const moment = label => {
+            const string = constraints.find(item => item.label === label && item.bodyA === plate);
+            if (!string?.bodyB) return 0;
+            const offset = Vector.sub(Vector.add(string.bodyB.position, string.pointB), Vector.add(plate.position, string.pointA));
+            if (Vector.magnitude(offset) < string.length - 2) return 0;
+            const force = Vector.mult(Vector.normalise(offset), string.bodyB.mass * engine.gravity.y);
+            return signedTorque(string.pointA, force);
+        };
+        const total = moment('moment_string_left') + moment('moment_string_right');
+        const direction = Math.abs(total) < 0.05 ? 'Balanced' : total > 0 ? 'Counterclockwise' : 'Clockwise';
+        ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--ink');
+        ctx.font = "bold 13px monospace";
+        ctx.textAlign = 'center';
+        ctx.fillText(`Estimated torque: ${total.toFixed(2)} N·m · ${direction}`, cx, cy + 245);
         ctx.restore();
     });
 
@@ -2436,14 +2429,14 @@ Matter.Events.on(render, 'afterRender', () => {
                 rtX = -slideDir * tangentX * dynamicFriction;
                 rtY = -slideDir * tangentY * dynamicFriction;
             } else {
-                const downhillGravityX = -contactNormal.y * (weightMag * contactNormal.x);
-                const downhillGravityY = contactNormal.x * (weightMag * contactNormal.y);
+                const downhillGravityX = -contactNormal.y * weightMag * contactNormal.x;
+                const downhillGravityY = weightMag * contactNormal.x ** 2;
                 const neededFriction = Math.sqrt(downhillGravityX ** 2 + downhillGravityY ** 2);
                 const maxStaticFriction = mu * normalForceMag;
 
                 if (neededFriction <= maxStaticFriction && neededFriction > 0.01) {
                     rtX = -downhillGravityX;
-                    rtY = downhillGravityY;
+                    rtY = -downhillGravityY;
                 } else if (neededFriction > maxStaticFriction) {
                     const slideDir = contactNormal.x > 0 ? -1 : 1;
                     rtX = slideDir * tangentX * maxStaticFriction;
@@ -2479,14 +2472,12 @@ Matter.Events.on(render, 'afterRender', () => {
 
         constraints.forEach(c => {
             if (c && c.label === 'spring_constraint' && c.bodyB && c.bodyB === body) {
-                const anchorY = c.pointA.y;
-                const dy = startY - anchorY;
-                const elongation = dy - 100;
-                const tensionForceY = -elongation * c.stiffness * 25;
-                drawArrow(ctx, startX, startY, startX, startY + tensionForceY, '#ea580c', 3);
+                const { direction, force } = springReading(c);
+                const tip = Vector.add(body.position, Vector.mult(direction, force * 3));
+                drawArrow(ctx, startX, startY, tip.x, tip.y, '#ea580c', 3);
                 ctx.fillStyle = '#ea580c';
                 ctx.font = "bold 12px 'Chalkboard SE', 'Comic Sans MS', cursive, sans-serif";
-                ctx.fillText("T", startX + 5, startY + tensionForceY - 5);
+                ctx.fillText("Spring", tip.x + 5, tip.y - 5);
             }
         });
     });
@@ -2609,6 +2600,8 @@ let electricLearning = { mode: null, mission: null, achievements: [] };
 let elecSpacePressed = false;
 let junctionPauseHintShown = false;
 const ELECTRIC_STORAGE_KEY = 'atlasPhysicsElectricCircuitV2';
+const CIRCUIT_AR_KEY = 'physiar-circuit-preview';
+const WIRE_CURRENT_TOLERANCE = 0.0005; // A
 
 function createElectricComponent(type, options = {}) {
     if (type === 'generator' && !isRestoringCircuit && elecComponents.some(c => c.type === 'generator')) {
@@ -2628,8 +2621,8 @@ function createElectricComponent(type, options = {}) {
     compEl.setAttribute('aria-label', hasProperties ? `${type} component. Drag to move; double click for properties.` : `${type} component. Drag to move.`);
     const defaultX = Math.min(560, Math.max(500, window.innerWidth * .42)) + (elecComponents.length % 3) * 150;
     const defaultY = 210 + Math.floor(elecComponents.length / 3) * 126;
-    compEl.style.left = snapToGrid(options.x ?? defaultX) + 'px';
-    compEl.style.top = snapToGrid(options.y ?? defaultY) + 'px';
+    compEl.style.left = (options.x ?? snapToGrid(defaultX)) + 'px';
+    compEl.style.top = (options.y ?? snapToGrid(defaultY)) + 'px';
 
     const componentTitles = {
         generator: "12V DC Source",
@@ -2653,6 +2646,7 @@ function createElectricComponent(type, options = {}) {
 
     document.getElementById('elec-scene').appendChild(compEl);
     const component = { id, type, state: options.state || (type === 'switch' ? 'off' : 'on'), element: compEl, properties };
+    if (type === 'switch' && component.state === 'on') compEl.querySelector('.switch-lever')?.setAttribute('y2', '20');
     elecComponents.push(component);
     applyComponentRotation(component);
     bindComponentEvents(component);
@@ -2949,6 +2943,12 @@ function pointsToPath(points) {
     return 'M ' + points.map(pt => `${pt.x} ${pt.y}`).join(' L ');
 }
 
+function getWireRoute(wire) {
+    const from = wire.fromEndpoint || { kind: 'terminal', comp: wire.fromComp, term: wire.fromTerm };
+    const to = wire.toEndpoint || { kind: 'terminal', comp: wire.toComp, term: wire.toTerm };
+    return { from, to, points: routeManhattan(getEndpointPosition(from), getEndpointPosition(to), wire.points || []) };
+}
+
 function updateElectricWires(model = null) {
     const svg = document.getElementById('elec-wires-svg');
     const workspace = document.getElementById('elec-workspace');
@@ -2958,9 +2958,7 @@ function updateElectricWires(model = null) {
     const poweredWireIds = getPoweredWireIds(model);
 
     elecWires.forEach(wire => {
-        const start = getEndpointPosition(wire.fromEndpoint || { kind: 'terminal', comp: wire.fromComp, term: wire.fromTerm }, workspaceRect);
-        const end = getEndpointPosition(wire.toEndpoint || { kind: 'terminal', comp: wire.toComp, term: wire.toTerm }, workspaceRect);
-        const routed = routeManhattan(start, end, wire.points || []);
+        const { points: routed } = getWireRoute(wire);
         const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
         path.setAttribute('d', pointsToPath(routed));
         path.setAttribute('fill', 'none');
@@ -3112,7 +3110,7 @@ function drawCurrentAnimation(svg, routed, direction, current) {
 function getPoweredWireIds(model) {
     const powered = new Set();
     if (!model || !model.closed || model.shortCircuit) return powered;
-    elecWires.forEach(wire => { if ((wire.currentMagnitude || 0) > .0005) powered.add(wire.id); });
+    elecWires.forEach(wire => { if (wire.currentMagnitude > WIRE_CURRENT_TOLERANCE) powered.add(wire.id); });
     return powered;
 }
 
@@ -3366,12 +3364,59 @@ function pushCircuitHistory() {
 function serializeCircuitState() {
     return JSON.stringify({
         version: 2,
-        components: elecComponents.map(c => ({ id: c.id, type: c.type, state: c.state, x: c.element.offsetLeft, y: c.element.offsetTop, properties: c.properties })),
+        components: elecComponents.map(c => ({ id: c.id, type: c.type, state: c.state, x: parseFloat(c.element.style.left), y: parseFloat(c.element.style.top), properties: c.properties })),
         wires: elecWires.map(w => ({ ...w, fromNode: undefined, toNode: undefined })),
         junctions: elecJunctions,
         camera: elecCamera,
         preferences: { gridSnapEnabled, currentFlowEnabled, realisticModeEnabled, soundEnabled: !AudioSys.muted }
     });
+}
+
+function buildCircuitARPreview(state, model, wireStatus) {
+    const loads = new Map(model.loads.map(load => [load.component.id, load]));
+    const powered = getPoweredWireIds(model);
+    return {
+        components: state.components.map(component => {
+            const a = getEndpointPosition({ kind: 'terminal', comp: component.id, term: 'A' });
+            const b = getEndpointPosition({ kind: 'terminal', comp: component.id, term: 'B' });
+            const element = elecComponents.find(item => item.id === component.id).element;
+            const load = loads.get(component.id);
+            return {
+                ...component, a, b, height: element.offsetHeight || 72,
+                reading: load && { current: Math.abs(load.current), voltage: Math.abs(load.voltage), power: load.power }
+            };
+        }),
+        wires: elecWires.map(wire => {
+            const { from, to, points } = getWireRoute(wire);
+            const current = wireStatus ? null : wire.currentDirection * wire.currentMagnitude;
+            return { from: getEndpointKey(from), to: getEndpointKey(to), points, current, powered: powered.has(wire.id) };
+        }),
+        junctions: state.junctions,
+        results: {
+            'Source': model.gen ? `${model.sourceVoltage.toFixed(1)} V` : 'No source',
+            'Total current': `${model.totalCurrent.toFixed(2)} A`,
+            'Equivalent resistance': formatOhm(model.equivalentResistance),
+            'Topology': wireStatus || model.topology
+        }
+    };
+}
+
+function viewCircuitInAR() {
+    if (!elecComponents.length) {
+        showElecToast('Place a component before opening the circuit in AR.', 'warn');
+        return;
+    }
+    const model = buildElectricalModel();
+    const wireStatus = updateWirePhysics(model);
+    const state = JSON.parse(serializeCircuitState());
+    try {
+        sessionStorage.setItem(CIRCUIT_AR_KEY, JSON.stringify({ state, preview: buildCircuitARPreview(state, model, wireStatus) }));
+    } catch {
+        showElecToast('Could not transfer the circuit. Check that browser storage is available.', 'error');
+        return;
+    }
+    saveCircuitState();
+    window.location.href = 'lab-ar.html?experiment=my-circuit';
 }
 
 function restoreCircuitState(snapshot) {
@@ -3574,7 +3619,7 @@ function buildElectricalModel() {
 
     totalCurrent = Math.abs(totalCurrent);
     const equivalentResistance = totalCurrent > 0.000001 ? sourceVoltage / totalCurrent : Infinity;
-    const closed = totalCurrent > 0.0005 && !shortCircuit;
+    const closed = totalCurrent > WIRE_CURRENT_TOLERANCE && !shortCircuit;
     const totalPower = loads.reduce((sum, load) => sum + load.power, 0);
     const draft = { gen, generators: elecComponents.filter(c => c.type === 'generator'), genA, genB, sourceVoltage, loads, totalCurrent, totalPower, equivalentResistance, closed, shortCircuit, voltages };
     const topology = analyzeCircuit(draft);
@@ -3704,32 +3749,66 @@ function escapeElecText(value) {
 }
 
 function updateWirePhysics(model) {
-    const loadByComponent = new Map(model.loads.map(load => [load.component.id, load]));
-    elecWires.forEach(wire => {
-        wire.currentMagnitude = model.closed ? model.totalCurrent : 0;
+    for (const wire of elecWires) {
+        wire.currentMagnitude = 0;
         wire.currentDirection = 1;
-        const candidates = [
-            { endpoint: wire.fromEndpoint, atFrom: true },
-            { endpoint: wire.toEndpoint, atFrom: false }
-        ];
-        for (const candidate of candidates) {
-            const endpoint = candidate.endpoint;
-            if (endpoint?.kind !== 'terminal') continue;
-            if (endpoint.comp === model.gen?.id) {
-                const awayFromPositive = endpoint.term === 'B';
-                wire.currentDirection = candidate.atFrom === awayFromPositive ? 1 : -1;
-                wire.currentMagnitude = model.totalCurrent;
-                break;
+    }
+    if (model.generators.length > 1) return 'Multiple sources unsupported';
+    if (!model.gen) return 'No source';
+    if (model.shortCircuit) return 'Short circuit';
+    if (!model.closed) return;
+
+    // An ideal wire's current is the net injection on the side containing its first endpoint.
+    const injection = new Map();
+    const add = (key, amps) => injection.set(key, (injection.get(key) || 0) + amps);
+    let sourceCurrent = 0;
+    for (const load of model.loads) {
+        add(load.component.id + '_A', -load.current);
+        add(load.component.id + '_B', load.current);
+        if (load.a === model.genB) sourceCurrent += load.current;
+        if (load.b === model.genB) sourceCurrent -= load.current;
+    }
+    add(model.gen.id + '_B', sourceCurrent);
+    add(model.gen.id + '_A', -sourceCurrent);
+
+    const neighbors = new Map();
+    const routes = [];
+    const connect = (from, to, wire) => {
+        if (!neighbors.has(from)) neighbors.set(from, []);
+        neighbors.get(from).push({ to, wire });
+    };
+    for (const wire of elecWires) {
+        // The editor creates separate wires at junctions. A legacy mid-wire tap has no
+        // single current over the entire wire, so it cannot be shown as one arrow path.
+        if (wire.junctionIds?.length) return 'Unresolved wire junction';
+        const from = getEndpointKey(wire.fromEndpoint || { comp: wire.fromComp, term: wire.fromTerm });
+        const to = getEndpointKey(wire.toEndpoint || { comp: wire.toComp, term: wire.toTerm });
+        connect(from, to, wire);
+        connect(to, from, wire);
+        routes.push({ from, to, wire });
+    }
+
+    const currents = new Map();
+    for (const { from, to, wire } of routes) {
+        const seen = new Set([from]);
+        const queue = [from];
+        let current = 0;
+        for (const key of queue) {
+            current += injection.get(key) || 0;
+            for (const edge of neighbors.get(key)) {
+                if (edge.wire === wire || seen.has(edge.to)) continue;
+                seen.add(edge.to);
+                queue.push(edge.to);
             }
-            const load = loadByComponent.get(endpoint.comp);
-            if (!load || Math.abs(load.current) < .000001) continue;
-            const sign = Math.sign(load.current) || 1;
-            const awayFromTerminal = endpoint.term === 'B' ? sign : -sign;
-            wire.currentDirection = candidate.atFrom ? awayFromTerminal : -awayFromTerminal;
-            wire.currentMagnitude = Math.abs(load.current);
-            break;
         }
-    });
+        // Parallel ideal wires form a loop and do not determine a unique split.
+        if (seen.has(to)) return 'Unresolved wire loop';
+        currents.set(wire, current);
+    }
+    for (const [wire, current] of currents) {
+        wire.currentMagnitude = Math.abs(current);
+        wire.currentDirection = current < 0 ? -1 : 1;
+    }
 }
 
 function checkCircuitState() {
@@ -4100,12 +4179,8 @@ window.addEventListener('load', () => {
         // Prevent browser standard menu
         e.preventDefault();
 
-        const canvasRect = render.canvas.getBoundingClientRect();
-        const mouseX = e.clientX - canvasRect.left;
-        const mouseY = e.clientY - canvasRect.top;
-
         const bodies = Composite.allBodies(world);
-        const clickedBodies = Query.point(bodies, { x: mouseX, y: mouseY });
+        const clickedBodies = Query.point(bodies, canvasPoint(e));
 
         // Find top dynamic body under pointer
         const targetBody = clickedBodies.find(b => !b.isStatic && b.label !== 'ground' && b.label !== 'left-wall' && b.label !== 'right-wall');
@@ -4155,7 +4230,23 @@ window.addEventListener('load', () => {
     renderKinematicGraph();
 
     loadElectricLearning();
-    const restoredCircuit = loadSavedCircuitState();
+    const returnToCircuit = new URLSearchParams(location.search).get('lab') === 'circuit';
+    if (returnToCircuit) openElectricityView();
+    let restoredCircuit = false;
+    if (returnToCircuit) {
+        try {
+            const transfer = JSON.parse(sessionStorage.getItem(CIRCUIT_AR_KEY));
+            if (transfer?.state) {
+                restoreCircuitState(transfer.state);
+                saveCircuitState();
+                sessionStorage.removeItem(CIRCUIT_AR_KEY);
+                restoredCircuit = true;
+            }
+        } catch {
+            showElecToast('The AR snapshot could not be restored. Loading your saved circuit.', 'warn');
+        }
+    }
+    if (!restoredCircuit) restoredCircuit = loadSavedCircuitState();
     if (!restoredCircuit) checkCircuitState();
     elecHistory = [serializeCircuitState()];
     elecHistoryIndex = 0;

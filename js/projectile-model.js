@@ -83,7 +83,7 @@
     var gravity = params.gravity !== undefined ? Number(params.gravity) : DEFAULT_GRAVITY;
 
     var angleRad = (angleDeg * Math.PI) / 180;
-    var vx = speed * Math.cos(angleRad);
+    var vx = angleDeg === 90 ? 0 : speed * Math.cos(angleRad);
     var vy = speed * Math.sin(angleRad);
 
     // Peak height above ground: h + vy^2 / (2 * g) for angles from 0° to 90°
@@ -117,7 +117,7 @@
     function getPositionAtTime(t) {
       var clampedT = Math.max(0, Math.min(t, flightTime));
       var x = vx * clampedT;
-      var y = Math.max(0, height + (vy * clampedT) - (0.5 * gravity * clampedT * clampedT));
+      var y = clampedT === flightTime ? 0 : Math.max(0, height + (vy * clampedT) - (0.5 * gravity * clampedT * clampedT));
       var currentVx = vx;
       var currentVy = vy - (gravity * clampedT);
       var currentSpeed = Math.sqrt(currentVx * currentVx + currentVy * currentVy);

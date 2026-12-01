@@ -172,8 +172,8 @@ const LabARExperiments = (() => {
         electricity: {
             title: 'DC Electricity Bench',
             inputs: {
-                voltage: number('Supply voltage (V)', 6, 0, 12, 0.5),
-                resistance: number('Resistance (Ω)', 100, 50, 500, 10),
+                voltage: number('Supply voltage (V)', 6, 0, 12, 'any'),
+                resistance: number('Resistance (Ω)', 100, 50, 500, 'any'),
                 closed: { value: true }
             },
             toggle: {
@@ -181,11 +181,12 @@ const LabARExperiments = (() => {
                 change: values => { values.closed = !values.closed; }
             },
             simulate({ voltage, resistance, closed }) {
+                if (!Number.isFinite(resistance) || resistance <= 0) throw new RangeError('Resistance must be positive.');
                 const current = closed ? 1000 * voltage / resistance : 0;
                 return {
                     current,
                     results: {
-                        'Ammeter': `${Number(current.toFixed(2))} mA`,
+                        'Ammeter': `${Number.isInteger(current) ? current : current.toFixed(2)} mA`,
                         'Resistance': `${resistance} Ω`,
                         'Switch': closed ? 'Closed' : 'Open'
                     }
@@ -211,7 +212,7 @@ const LabARExperiments = (() => {
                 label(0.35, 0.118, 0.22, 'AMMETER');
                 scene.box([-0.35, 0.035, 0.097], [0.20, 0.08, 0.01], dark);
                 scene.box([0.35, 0.035, 0.097], [0.20, 0.08, 0.01], dark);
-                scene.text([-0.35, 0.035, 0.104], 0.19, 0.062, `${voltage.toFixed(1)} V`, '#b9ffd0');
+                scene.text([-0.35, 0.035, 0.104], 0.19, 0.062, `${voltage} V`, '#b9ffd0');
                 scene.text([0.35, 0.035, 0.104], 0.19, 0.062, model.results.Ammeter, '#b9ffd0');
                 for (const x of [-0.35, 0.35]) {
                     terminal(x - 0.055, -0.10, red);
@@ -247,31 +248,7 @@ const LabARExperiments = (() => {
 
                 // The gaps between leads span the switch, resistor, and ammeter in that order.
                 const path = [...supplyLead, ...switchLead, ...meterLead, ...returnLead];
-                let pathLength = 0;
-                const segments = path.slice(1).map(([x, y], index) => {
-                    const [startX, startY] = path[index];
-                    const dx = x - startX;
-                    const dy = y - startY;
-                    const length = Math.hypot(dx, dy);
-                    const start = pathLength;
-                    pathLength += length;
-                    return { startX, startY, dx, dy, length, start, end: pathLength, angle: Math.atan2(dy, dx) };
-                });
-                const arrowLength = 0.055;
-                const arrows = Array.from({ length: 9 }, () =>
-                    scene.arrow([-arrowLength / 2, 0, 0], 0, arrowLength, '#fff19c'));
-                const speed = 0.28; // Marker units per second, independent of amperage.
-
-                return time => {
-                    arrows.forEach((arrow, index) => {
-                        const distance = (time * speed + index * pathLength / arrows.length) % pathLength;
-                        const segment = segments.find(part => distance < part.end);
-                        const fraction = (distance - segment.start) / segment.length;
-                        arrow.position.set(segment.startX + segment.dx * fraction,
-                            segment.startY + segment.dy * fraction, 0.155);
-                        arrow.rotation.z = segment.angle;
-                    });
-                };
+                return scene.currentFlow(path, 0.155, 9);
             }
         }
     };

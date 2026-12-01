@@ -5,26 +5,39 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>PhysiAR Lab</title>
     <link rel="stylesheet" href="css/lab-ar.css">
+    <link rel="stylesheet" href="css/ar-theme.css">
+    <script src="js/theme.js"></script>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@700&family=IBM+Plex+Mono:wght@600&family=Instrument+Sans:wght@400;600;700&display=swap">
     <script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
     <script src="https://raw.githack.com/AR-js-org/AR.js/3.4.5/aframe/build/aframe-ar.js"></script>
     <script src="js/lab-ar-experiments.js" defer></script>
+    <script src="js/circuit-ar.js" defer></script>
     <script src="js/lab-ar.js" defer></script>
+    <script src="js/ar-camera.js" defer></script>
 </head>
 <body>
     <div class="ar-overlay">
         <header class="ar-header">
             <div class="ar-row">
-                <a href="index%20.html" class="ar-btn">← Lab</a>
+                <a id="ar-back" href="index%20.html" class="ar-btn">← Lab</a>
                 <div id="tracking" role="status" data-state="starting">Starting camera…</div>
                 <button id="show-marker" class="ar-btn" type="button">Marker</button>
             </div>
+            <div class="ar-row ar-secondary-controls">
+                <button id="switch-camera" class="ar-btn" type="button">Switch Camera</button>
+                <button class="ar-btn" type="button" data-theme-toggle>Dark Mode</button>
+            </div>
+            <p id="camera-switch-status" role="status"></p>
             <p id="camera-error" role="alert" hidden></p>
         </header>
 
         <section class="ar-card" aria-labelledby="experiment-title">
             <h1 id="experiment-title">PhysiAR Lab</h1>
             <div id="results" class="ar-results" aria-live="polite" aria-atomic="true"></div>
+            <details id="circuit-readings" hidden>
+                <summary>Component and wire readings</summary>
+                <dl id="circuit-reading-list"></dl>
+            </details>
             <details>
                 <summary>Adjust values &amp; orientation</summary>
                 <form id="settings">
@@ -54,8 +67,9 @@
     <dialog id="marker-help">
         <h2>Standard Hiro Marker</h2>
         <p>Show the printed marker or display it on a second screen.</p>
-        <a target="_blank" rel="noopener" href="https://raw.githubusercontent.com/AR-js-org/AR.js/master/data/images/hiro.png">
-            <img width="160" src="https://raw.githubusercontent.com/AR-js-org/AR.js/master/data/images/hiro.png" alt="Open the official Hiro marker">
+        <a target="_blank" rel="noopener" href="hiro-marker.html">
+            <img width="160" src="assets/hiro.png" alt="">
+            <span>Get Hiro Marker</span>
         </a>
         <form method="dialog"><button class="ar-btn">Close Marker Preview</button></form>
     </dialog>

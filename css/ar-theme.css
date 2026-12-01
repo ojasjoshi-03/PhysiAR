@@ -1,0 +1,43 @@
+.ar-secondary-controls { margin: 4px 0; gap: 8px; }
+#camera-switch-status {
+    margin: 0;
+    padding: 6px 9px;
+    border-radius: 3px;
+    background: #f5f0e4;
+    color: #222421;
+    font-size: .8rem;
+}
+#camera-switch-status:empty { display: none; }
+#marker-help img { display: block; }
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --ar-ink: #f5f0e4;
+    --ar-paper: #242a34;
+    --ar-surface: #303846;
+    --ar-muted: #bec8d6;
+    --ar-accent: #a9bcff;
+    --ar-reading: #ffa698;
+}
+[data-theme="dark"] :is(.ar-btn, .ar-card, .ar-bottom-card, .status-pill, #tracking, dialog, .modal-card, #camera-switch-status) {
+    background: var(--ar-paper);
+    color: var(--ar-ink);
+    border-color: var(--ar-muted);
+}
+[data-theme="dark"] :is(.ar-results, .param-readout-row, .results-row, #settings, #ar-edit-drawer, .setting input, .setting select, .drawer-row input, .drawer-row select) {
+    background: var(--ar-surface);
+    color: var(--ar-ink);
+    border-color: var(--ar-muted);
+}
+[data-theme="dark"] :is(.metric span, .param-label, .result-label, .modal-card p) { color: var(--ar-muted); }
+[data-theme="dark"] :is(.metric strong, .result-value) { color: var(--ar-reading); }
+[data-theme="dark"] :is(.param-value, .modal-card h3, #circuit-state) { color: var(--ar-ink); }
+[data-theme="dark"] a { color: var(--ar-accent); }
+[data-theme="dark"] :is(.primary, .launch-btn, #resistance-presets button[aria-pressed="true"]) {
+    background: #485fc4;
+    color: #fff;
+    border-color: var(--ar-accent);
+}
+[data-theme="dark"] :is(.primary, .launch-btn):disabled { background: var(--ar-surface); color: var(--ar-muted); }
+[data-theme="dark"] .reset-btn { background: var(--ar-surface); color: var(--ar-ink); border-color: var(--ar-muted); }
+[data-theme="dark"] :is(.ar-btn, .ar-action-btn, summary, input, select):focus-visible { outline-color: var(--ar-accent); }

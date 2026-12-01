@@ -122,6 +122,17 @@ select:focus-visible {
     font-weight: 700;
 }
 
+#circuit-reading-list {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 6px 12px;
+    max-height: 9rem;
+    overflow-y: auto;
+    margin: 8px 0 0;
+}
+
+#circuit-reading-list dd { margin: 0; }
+
 .primary {
     background: #2443a8;
     color: #f5f0e4;
