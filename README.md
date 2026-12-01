@@ -50,8 +50,3 @@ From the repository folder, run:
 ```powershell
 tar.exe -a -cf ..\PhysiAR-submission.zip -- 'index .html' projectile-ar.html lab-ar.html hiro-marker.html assets/hiro.png css/style.css css/lab-ar.css css/ar-theme.css js/main.js js/projectile-model.js js/lab-ar.js js/lab-ar-experiments.js js/circuit-ar.js js/theme.js js/ar-camera.js README.md licenses/AtlasPhysics-MIT.txt
 ```
-
-## Credits
-
-PhysiAR builds on [AtlasPhysics by Saad Barch (Saadbarch)](https://github.com/Saadbarch/AtlasPhysics). See the [AtlasPhysics MIT license](licenses/AtlasPhysics-MIT.txt).
-The Hiro PNG is from the [AR.js project](https://github.com/AR-js-org/AR.js/blob/master/data/images/hiro.png).
