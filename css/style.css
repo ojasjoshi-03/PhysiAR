@@ -1452,7 +1452,8 @@ input[type="range"]::-webkit-slider-thumb {
     padding: 12px;
     border: 2px solid var(--text);
     border-radius: 12px;
-    background: rgba(255, 255, 255, .98);
+    background: var(--bg-surface);
+    color: var(--text);
     box-shadow: 4px 5px 0 var(--text);
     backdrop-filter: blur(8px);
     pointer-events: auto;
@@ -1482,6 +1483,10 @@ input[type="range"]::-webkit-slider-thumb {
     color: var(--success);
     border-color: var(--success);
     background: #f0fdf4;
+}
+
+[data-theme="dark"] #elec-toolbar .ui-btn[aria-pressed="true"] {
+    background: var(--bg-surface-hover);
 }
 
 #elec-camera-status {
@@ -1522,7 +1527,8 @@ input[type="range"]::-webkit-slider-thumb {
     margin: 8px 0 0;
     padding: 8px 8px 8px 24px;
     border-radius: 8px;
-    background: #f8fafc;
+    background: var(--bg-surface);
+    color: var(--text);
     font-size: .74rem;
     line-height: 1.35;
 }
@@ -1594,7 +1600,8 @@ input[type="range"]::-webkit-slider-thumb {
     padding: 11px 14px;
     border: 2px solid var(--text);
     border-radius: 10px;
-    background: #fff;
+    background: var(--bg-surface);
+    color: var(--text);
     box-shadow: 3px 4px 0 var(--text);
     font-weight: 700;
     animation: slideDownFade .2s ease both;

@@ -356,28 +356,35 @@ function stopDrag(event) {
     if (!drag || (event?.pointerId !== undefined && event.pointerId !== drag.id)) return;
     const { id, joint } = drag;
     drag = null;
-    Composite.remove(world, joint);
+    if (joint) Composite.remove(world, joint);
     if (render.canvas.hasPointerCapture(id)) render.canvas.releasePointerCapture(id);
 }
 
 render.canvas.addEventListener('pointerdown', event => {
     if (!event.isPrimary || event.button !== 0 || drag) return;
     const point = canvasPoint(event);
-    const body = Query.point(Composite.allBodies(world), point).reverse().find(item => !item.isStatic);
+    const hits = Query.point(Composite.allBodies(world), point).reverse();
+    const body = hits.find(item => !item.isStatic) || hits.find(item => item.label === 'inclined_plane');
     if (!body) return;
     activeObject = body;
-    Matter.Sleeping.set(body, false);
     AudioSys.playTick(1200, 0.08);
-    const joint = Constraint.create({
-        pointA: point, bodyB: body, pointB: Vector.sub(point, body.position),
-        length: 0, stiffness: 0.15, render: { visible: false }
-    });
-    Composite.add(world, joint);
-    drag = { id: event.pointerId, joint };
+    const offset = Vector.sub(point, body.position);
+    drag = { id: event.pointerId, body, offset };
+    if (!body.isStatic) {
+        Matter.Sleeping.set(body, false);
+        drag.joint = Constraint.create({
+            pointA: point, bodyB: body, pointB: offset,
+            length: 0, stiffness: 0.15, render: { visible: false }
+        });
+        Composite.add(world, drag.joint);
+    }
     render.canvas.setPointerCapture(event.pointerId);
 });
 render.canvas.addEventListener('pointermove', event => {
-    if (drag?.id === event.pointerId) drag.joint.pointA = canvasPoint(event);
+    if (drag?.id !== event.pointerId) return;
+    const point = canvasPoint(event);
+    if (drag.joint) drag.joint.pointA = point;
+    else Matter.Body.setPosition(drag.body, Vector.sub(point, drag.offset));
 });
 for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
     render.canvas.addEventListener(type, stopDrag);
@@ -1908,7 +1915,7 @@ function deleteActiveObject() {
     if (deleteTargetObject) {
         AudioSys.playDelete(); // Dynamic retro zap deletion sweep sound!
         const toDelete = deleteTargetObject;
-        if (drag?.joint.bodyB === toDelete) stopDrag();
+        if (drag?.body === toDelete) stopDrag();
 
         // Safely clean constraints attached to this body first
         const constraints = Composite.allConstraints(world);
