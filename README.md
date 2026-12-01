@@ -34,4 +34,14 @@ Choose **View Bench in AR** under Electricity & Circuits. The bench opens at **6
 
 The arrows show conventional current from the positive terminal through the switch, resistor, and ammeter to the negative terminal. The arrows move at a steady visual speed and disappear when current is zero. Read the ammeter for the current in milliamps.
 
+## Submission ZIP
 
+From the repository folder, run:
+
+```powershell
+tar.exe -a -cf ..\PhysiAR-submission.zip -- 'index .html' projectile-ar.html lab-ar.html css/style.css css/lab-ar.css js/main.js js/projectile-model.js js/lab-ar.js js/lab-ar-experiments.js README.md licenses/AtlasPhysics-MIT.txt
+```
+
+## Credits
+
+PhysiAR builds on [AtlasPhysics by Saad Barch (Saadbarch)](https://github.com/Saadbarch/AtlasPhysics). See the [AtlasPhysics MIT license](licenses/AtlasPhysics-MIT.txt).
