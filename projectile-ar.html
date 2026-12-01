@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0">
+    <title>PhysiAR - Projectile Motion AR</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@600;700&family=IBM+Plex+Mono:wght@400;500;600;700&family=Instrument+Sans:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <!-- Pinned A-Frame and AR.js Dependencies for Marker-Based AR -->
+    <script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
+    <script src="https://raw.githack.com/AR-js-org/AR.js/3.4.5/aframe/build/aframe-ar.js"></script>
+    <!-- Shared SI Physics Model -->
+    <script src="js/projectile-model.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: transparent !important;
+            background-color: transparent !important;
+            font-family: 'Instrument Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            color: #222421;
+        }
+
+        /* Fullscreen Camera Scene & Transparent AR Canvas */
+        a-scene,
+        .a-canvas {
+            background: transparent !important;
+            background-color: transparent !important;
+        }
+
+        a-scene {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        /* Clean Mobile Portrait UI Layer */
+        #ar-ui-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 10000;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 12px;
+        }
+
+        .interactive {
+            pointer-events: auto;
+        }
+
+        /* Top Navigation & Status Bar */
+        .ar-top-bar {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .ar-nav-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .ar-btn {
+            background: #F5F0E4;
+            border: 1px solid #222421;
+            color: #222421;
+            font-family: 'Instrument Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 0.84rem;
+            font-weight: 600;
+            padding: 7px 12px;
+            border-radius: 3px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: background-color 0.12s ease, border-color 0.12s ease;
+        }
+
+        .ar-btn:hover {
+            background: #ECE5D3;
+            border-color: #2443A8;
+            color: #2443A8;
+        }
+
+        /* Live Status Strip */
+        .status-pill {
+            background: #F5F0E4;
+            border: 1px solid #222421;
+            color: #222421;
+            padding: 6px 10px;
+            border-radius: 3px;
+            font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 0.76rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-align: center;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #C43D2D;
+            flex-shrink: 0;
+        }
+
+        .status-starting .status-dot {
+            background: #2443A8;
+        }
+
+        .status-searching .status-dot {
+            background: #C43D2D;
+            animation: pulse 1.4s infinite;
+        }
+
+        .status-tracked .status-dot {
+            background: #1F6E43;
+        }
+
+        .status-paused .status-dot {
+            background: #C43D2D;
+        }
+
+        .status-error .status-dot {
+            background: #C43D2D;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.35;
+            }
+        }
+
+        /* Alert / Recovery Banner */
+        .ar-alert-banner {
+            background: #FDECE9;
+            border: 1px solid #C43D2D;
+            color: #222421;
+            padding: 9px 12px;
+            border-radius: 3px;
+            font-size: 0.8rem;
+            line-height: 1.35;
+        }
+
+        .ar-alert-banner a {
+            color: #2443A8;
+            text-decoration: underline;
+        }
+
+        /* Compact Cream Control Strip */
+        .ar-bottom-card {
+            background: #F5F0E4;
+            border: 1.5px solid #222421;
+            border-radius: 3px;
+            padding: 10px 12px;
+            width: 100%;
+            max-width: 520px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        /* Inputs & Metric Grid */
+        .param-readout-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            background: #FAF7F0;
+            padding: 6px 8px;
+            border-radius: 2px;
+            border: 1px solid rgba(34, 36, 33, 0.22);
+        }
+
+        .param-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .param-label {
+            font-size: 0.64rem;
+            text-transform: uppercase;
+            color: #5E625B;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+        }
+
+        .param-value {
+            font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: #222421;
+            margin-top: 1px;
+        }
+
+        /* Results Display */
+        .results-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            background: #FAF7F0;
+            padding: 6px 8px;
+            border-radius: 2px;
+            border: 1px solid rgba(34, 36, 33, 0.22);
+        }
+
+        .result-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .result-label {
+            font-size: 0.64rem;
+            text-transform: uppercase;
+            color: #5E625B;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+        }
+
+        .result-value {
+            font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: #C43D2D;
+            margin-top: 1px;
+        }
+
+        /* Action Buttons */
+        .ar-actions-row {
+            display: flex;
+            gap: 6px;
+            margin-top: 0;
+        }
+
+        .ar-action-btn {
+            flex: 1;
+            min-height: 40px;
+            padding: 8px 12px;
+            border-radius: 3px;
+            border: 1px solid #222421;
+            font-family: 'Instrument Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 0.88rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: background-color 0.12s ease, opacity 0.12s ease;
+        }
+
+        .ar-action-btn:focus-visible,
+        .ar-btn:focus-visible,
+        .drawer-row input:focus-visible,
+        .drawer-row select:focus-visible {
+            outline: 2px solid #2443A8;
+            outline-offset: 2px;
+        }
+
+        .launch-btn {
+            background: #2443A8;
+            color: #F5F0E4;
+            border-color: #2443A8;
+            flex: 1.4;
+            font-weight: 700;
+        }
+
+        .launch-btn:hover:not(:disabled) {
+            background: #1B3488;
+            border-color: #1B3488;
+        }
+
+        .launch-btn:disabled {
+            background: #E2DAC4;
+            color: #5E625B;
+            border-color: rgba(34, 36, 33, 0.3);
+            cursor: not-allowed;
+        }
+
+        .reset-btn {
+            background: #FAF7F0;
+            color: #222421;
+            border: 1px solid #222421;
+        }
+
+        .reset-btn:hover {
+            background: #ECE5D3;
+        }
+
+        /* Collapsible Parameter Editor */
+        #ar-edit-drawer {
+            display: none;
+            background: #FAF7F0;
+            border: 1px solid rgba(34, 36, 33, 0.25);
+            border-radius: 2px;
+            padding: 10px;
+            margin-top: 2px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .drawer-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .drawer-row label {
+            font-size: 0.78rem;
+            color: #222421;
+            font-weight: 600;
+        }
+
+        .drawer-row input {
+            width: 90px;
+            background: #F5F0E4;
+            border: 1px solid #222421;
+            border-radius: 2px;
+            padding: 4px 8px;
+            color: #222421;
+            font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 0.86rem;
+            font-weight: 600;
+            text-align: right;
+            outline: none;
+        }
+
+        .drawer-row input:focus {
+            border-color: #2443A8;
+        }
+
+        .drawer-row select {
+            width: 145px;
+            background: #F5F0E4;
+            border: 1px solid #222421;
+            border-radius: 2px;
+            padding: 5px 8px;
+            color: #222421;
+            font-family: 'Instrument Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 0.82rem;
+            font-weight: 600;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .drawer-row select:focus {
+            border-color: #2443A8;
+        }
+
+        /* Modal Backdrop & Card */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(34, 36, 33, 0.65);
+            z-index: 20000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            pointer-events: auto;
+        }
+
+        .modal-card {
+            background: #F5F0E4;
+            border: 1.5px solid #222421;
+            border-radius: 3px;
+            padding: 20px;
+            width: 100%;
+            max-width: 360px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .modal-card h3 {
+            margin: 0;
+            font-family: 'Archivo Narrow', 'Arial Narrow', Arial, sans-serif;
+            font-size: 1.3rem;
+            color: #222421;
+        }
+
+        .modal-card p {
+            margin: 0;
+            font-size: 0.85rem;
+            color: #5E625B;
+            line-height: 1.4;
+        }
+
+        .marker-preview-box {
+            background: #ffffff;
+            padding: 12px;
+            border: 1px solid #222421;
+            border-radius: 2px;
+            display: inline-flex;
+        }
+
+        .marker-link {
+            color: #38bdf8;
+            font-size: 0.82rem;
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Responsive Phone UI Overlay -->
+    <div id="ar-ui-overlay">
+        <!-- Top Bar -->
+        <div class="ar-top-bar interactive">
+            <div class="ar-nav-row">
+                <button type="button" class="ar-btn" onclick="backToLab()" aria-label="Return to Lab">⬅
+                    <span>Lab</span></button>
+                <div id="ar-status-badge" class="status-pill status-starting" role="status" aria-live="polite">
+                    <span class="status-dot"></span>
+                    <span id="ar-status-text">Starting camera...</span>
+                </div>
+                <button type="button" class="ar-btn" onclick="toggleHiroModal(true)" aria-label="Show Hiro Marker">📄
+                    <span>Marker</span></button>
+            </div>
+
+            <!-- Insecure context / Permission guidance banner -->
+            <div id="ar-alert-banner" class="ar-alert-banner" style="display: none;" role="alert"></div>
+        </div>
+
+        <!-- Bottom Controls & Results Card -->
+        <div class="ar-bottom-card interactive">
+            <!-- Inputs Readout -->
+            <div class="param-readout-row">
+                <div class="param-box">
+                    <span class="param-label">Speed</span>
+                    <span id="ar-val-speed" class="param-value">10.0 m/s</span>
+                </div>
+                <div class="param-box">
+                    <span class="param-label">Angle</span>
+                    <span id="ar-val-angle" class="param-value">45 °</span>
+                </div>
+                <div class="param-box">
+                    <span class="param-label">Height</span>
+                    <span id="ar-val-height" class="param-value">0.0 m</span>
+                </div>
+            </div>
+
+            <!-- Trajectory SI Results Readout -->
+            <div class="results-row">
+                <div class="result-box">
+                    <span class="result-label">Flight Time</span>
+                    <span id="ar-res-time" class="result-value">-- s</span>
+                </div>
+                <div class="result-box">
+                    <span class="result-label">Peak Height</span>
+                    <span id="ar-res-height" class="result-value">-- m</span>
+                </div>
+                <div class="result-box">
+                    <span class="result-label">Range</span>
+                    <span id="ar-res-range" class="result-value">-- m</span>
+                </div>
+            </div>
+
+            <!-- Optional Collapsible Input Tuner & Orientation Selector -->
+            <div id="ar-edit-drawer" style="display: none;">
+                <div class="drawer-row">
+                    <label for="select-orientation">Orientation:</label>
+                    <select id="select-orientation" onchange="onOrientationChange(this.value)">
+                        <option value="upright" selected>Upright Marker</option>
+                        <option value="tabletop">Tabletop</option>
+                    </select>
+                </div>
+                <div class="drawer-row">
+                    <label for="input-speed">Launch Speed (m/s):</label>
+                    <input type="number" id="input-speed" step="0.5" min="0" max="300">
+                </div>
+                <div class="drawer-row">
+                    <label for="input-angle">Launch Angle (°):</label>
+                    <input type="number" id="input-angle" step="1" min="0" max="90">
+                </div>
+                <div class="drawer-row">
+                    <label for="input-height">Launch Height (m):</label>
+                    <input type="number" id="input-height" step="0.5" min="0" max="200">
+                </div>
+                <button type="button" class="ar-btn" style="width:100%; justify-content:center; margin-top:2px;"
+                    onclick="applyDrawerInputs()">Apply Changes</button>
+            </div>
+
+            <!-- Launch & Reset Actions -->
+            <div class="ar-actions-row">
+                <button id="btn-ar-launch" class="ar-action-btn launch-btn" type="button" onclick="launchARFlight()"
+                    disabled>
+                    🚀 <span>Launch</span>
+                </button>
+                <button id="btn-ar-reset" class="ar-action-btn reset-btn" type="button" onclick="resetARFlight()">
+                    ↺ <span>Reset</span>
+                </button>
+                <button type="button" class="ar-btn" style="padding: 10px;" onclick="toggleDrawer()"
+                    title="Adjust values">
+                    ⚙️
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hiro Marker Helper Modal -->
+    <div id="hiro-modal" class="modal-backdrop" style="display: none;">
+        <div class="modal-card">
+            <h3>Standard Hiro Marker</h3>
+            <p>Point your camera at this marker on a printed paper or secondary screen to anchor the tabletop launch.
+            </p>
+            <div class="marker-preview-box">
+                <!-- Exact High-Contrast Hiro Marker Pattern (Always available offline) -->
+                <svg viewBox="0 0 200 200" width="160" height="160" style="display:block;">
+                    <rect width="200" height="200" fill="#000000" />
+                    <rect x="50" y="50" width="100" height="100" fill="#ffffff" />
+                    <path
+                        d="M 70 70 H 130 V 85 H 108 V 92 H 126 V 130 H 110 V 104 H 90 V 130 H 74 V 92 H 92 V 85 H 70 Z"
+                        fill="#000000" />
+                </svg>
+            </div>
+            <p><a href="https://raw.githubusercontent.com/AR-js-org/AR.js/master/data/images/hiro.png" target="_blank"
+                    rel="noopener" class="marker-link">Download official Hiro PNG image</a></p>
+            <button type="button" class="ar-btn" style="width: 100%; justify-content: center;"
+                onclick="toggleHiroModal(false)">Close Marker Preview</button>
+        </div>
+    </div>
+
+    <!-- A-Frame / AR.js Camera Scene -->
+    <a-scene embedded
+        arjs="sourceType: webcam; debugUIEnabled: false; detectionMode: mono_and_matrix; matrixCodeType: 3x3;"
+        vr-mode-ui="enabled: false"
+        renderer="logarithmicDepthBuffer: true; antialias: true; alpha: true; precision: medium;"
+        background="transparent: true" device-orientation-permission-ui="enabled: false">
+
+        <!-- Standard Hiro Marker Anchor -->
+        <a-marker preset="hiro" id="hiro-marker" emitevents="true">
+            <!-- Tabletop 3D Objects Parent Root -->
+            <a-entity id="ar-tabletop-root"></a-entity>
+        </a-marker>
+
+        <!-- Fixed Camera -->
+        <a-entity camera></a-entity>
+    </a-scene>
+
+    <script>
+        // --- 1. State Management & Query Parsing ---
+        let currentInputs = { speed: 10, angleDeg: 45, height: 0, gravity: 9.81 };
+        let currentOrientation = 'upright'; // Default to Upright Marker for laptop presentation
+        let currentModel = null;
+        let currentSceneData = null;
+
+        let isMarkerTracked = false;
+        let isFlightActive = false;
+        let isTrackingPaused = false;
+        let accumulatedTime = 0;
+        let lastFrameTime = 0;
+        let animFrameId = null;
+
+        // Audio System for Tabletop Feedback
+        const ARAudio = {
+            ctx: null,
+            init() {
+                if (!this.ctx) {
+                    this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            },
+            playTick(freq = 600, duration = 0.05) {
+                try {
+                    this.init();
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+                    gain.gain.setValueAtTime(0.2, this.ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start();
+                    osc.stop(this.ctx.currentTime + duration);
+                } catch (e) { }
+            },
+            playWhoosh() {
+                try {
+                    this.init();
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(220, this.ctx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(550, this.ctx.currentTime + 0.18);
+                    gain.gain.setValueAtTime(0.25, this.ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.22);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start();
+                    osc.stop(this.ctx.currentTime + 0.22);
+                } catch (e) { }
+            }
+        };
+
+        // Parse query parameters
+        function initParametersFromURL() {
+            const params = new URLSearchParams(window.location.search);
+            let s = parseFloat(params.get('speed'));
+            let a = parseFloat(params.get('angle'));
+            let h = parseFloat(params.get('height'));
+            const orient = params.get('orientation');
+
+            if (isNaN(s)) s = 10;
+            if (isNaN(a)) a = 45;
+            if (isNaN(h)) h = 0;
+
+            const validation = ProjectilePhysics.validateParams({ speed: s, angleDeg: a, height: h, gravity: 9.81 });
+            if (!validation.valid) {
+                s = 10; a = 45; h = 0;
+            }
+
+            currentInputs = { speed: s, angleDeg: a, height: h, gravity: 9.81 };
+            currentOrientation = (orient === 'tabletop') ? 'tabletop' : 'upright';
+            syncInputDisplays();
+            recalculatePhysics();
+        }
+
+        function syncInputDisplays() {
+            document.getElementById('ar-val-speed').textContent = `${currentInputs.speed.toFixed(1)} m/s`;
+            document.getElementById('ar-val-angle').textContent = `${currentInputs.angleDeg.toFixed(0)} °`;
+            document.getElementById('ar-val-height').textContent = `${currentInputs.height.toFixed(1)} m`;
+
+            document.getElementById('input-speed').value = currentInputs.speed;
+            document.getElementById('input-angle').value = currentInputs.angleDeg;
+            document.getElementById('input-height').value = currentInputs.height;
+
+            const orientSelect = document.getElementById('select-orientation');
+            if (orientSelect) {
+                orientSelect.value = currentOrientation;
+            }
+        }
+
+        function recalculatePhysics() {
+            try {
+                currentModel = ProjectilePhysics.computeTrajectory(currentInputs);
+                document.getElementById('ar-res-time').textContent = `${currentModel.flightTime.toFixed(2)} s`;
+                document.getElementById('ar-res-height').textContent = `${currentModel.peakHeight.toFixed(2)} m`;
+                document.getElementById('ar-res-range').textContent = `${currentModel.range.toFixed(2)} m`;
+
+                if (window.THREE && document.getElementById('ar-tabletop-root')) {
+                    buildTabletopScene(currentModel);
+                }
+            } catch (err) {
+                console.error("Failed to compute trajectory:", err);
+            }
+        }
+
+        // --- 2. Tabletop & Upright 3D Scene Builder ---
+        function buildTabletopScene(model) {
+            const root = document.getElementById('ar-tabletop-root');
+            if (!root) return;
+
+            // Clear previous children
+            while (root.firstChild) {
+                root.removeChild(root.firstChild);
+            }
+
+            const isUpright = (currentOrientation === 'upright');
+
+            // Set single parent group transform based on orientation mode:
+            // Tabletop mode:
+            //   Preserves current behavior: Range runs along marker surface (+X),
+            //   Height rises away from marker (+Y into air).
+            // Upright Marker mode:
+            //   Rotates parent group by -90° around X so:
+            //   - Range runs left to right along marker +X.
+            //   - Height points toward the top of upright marker (marker -Z).
+            //   - Arc, baseline, and landing point are parallel to marker facing the front camera (+Y).
+            //   Positioned with slight positive Y offset (0.02) to prevent z-fighting with the marker pattern.
+            if (isUpright) {
+                root.setAttribute('rotation', '-90 0 0');
+                root.setAttribute('position', '0 0.02 0');
+            } else {
+                root.setAttribute('rotation', '0 0 0');
+                root.setAttribute('position', '0 0 0');
+            }
+
+            const R = model.range;
+            const H = model.peakHeight;
+            const h = model.inputs.height;
+
+            // Target Tabletop Extent: ~0.8 to 1.0 meters in A-Frame virtual coordinates
+            const TARGET_SPAN = 0.9;
+            const maxPhysicalExtent = Math.max(R, H, h, 0.5);
+            // Single uniform visual scale applied to BOTH X and Y axes to keep the parabolic trajectory undistorted
+            const uniformScale = TARGET_SPAN / Math.max(maxPhysicalExtent, 1.0);
+
+            const rAR = R * uniformScale;
+            const hAR = h * uniformScale;
+            const xStart = - (rAR / 2);
+            const xEnd = xStart + rAR;
+
+            // 1. Ground Ruler Pad / Baseline
+            const padWidth = Math.max(1.1, rAR + 0.25);
+            const pad = document.createElement('a-plane');
+            if (isUpright) {
+                pad.setAttribute('position', '0 -0.04 -0.003');
+                pad.setAttribute('rotation', '0 0 0');
+                pad.setAttribute('width', padWidth.toFixed(3));
+                pad.setAttribute('height', '0.08');
+            } else {
+                pad.setAttribute('position', '0 0.001 0');
+                pad.setAttribute('rotation', '-90 0 0');
+                pad.setAttribute('width', padWidth.toFixed(3));
+                pad.setAttribute('height', '0.42');
+            }
+            pad.setAttribute('color', '#f8fafc');
+            pad.setAttribute('material', 'opacity: 0.88; transparent: true; roughness: 0.8;');
+            root.appendChild(pad);
+
+            // 2. Metric Graduation Marks along ground baseline
+            const rulerGroup = document.createElement('a-entity');
+            const stepM = R <= 5 ? 0.5 : (R <= 20 ? 1 : (R <= 50 ? 5 : 10));
+            for (let m = 0; m <= R; m += stepM) {
+                const tickX = xStart + (m * uniformScale);
+                const tick = document.createElement('a-cylinder');
+                if (isUpright) {
+                    tick.setAttribute('position', `${tickX.toFixed(3)} 0 0`);
+                    tick.setAttribute('rotation', '0 0 0');
+                    tick.setAttribute('height', '0.035');
+                } else {
+                    tick.setAttribute('position', `${tickX.toFixed(3)} 0.003 0`);
+                    tick.setAttribute('rotation', '0 0 90');
+                    tick.setAttribute('height', '0.08');
+                }
+                tick.setAttribute('radius', '0.002');
+                tick.setAttribute('color', '#64748b');
+                rulerGroup.appendChild(tick);
+            }
+            root.appendChild(rulerGroup);
+
+            // 3. Launcher Pedestal and Cannon Barrel
+            const launcherGroup = document.createElement('a-entity');
+            launcherGroup.setAttribute('position', `${xStart.toFixed(3)} 0 0`);
+
+            if (hAR > 0.005) {
+                const tower = document.createElement('a-cylinder');
+                tower.setAttribute('position', `0 ${(hAR / 2).toFixed(3)} 0`);
+                tower.setAttribute('radius', '0.03');
+                tower.setAttribute('height', hAR.toFixed(3));
+                tower.setAttribute('color', '#475569');
+                tower.setAttribute('material', 'roughness: 0.5;');
+                launcherGroup.appendChild(tower);
+
+                const platform = document.createElement('a-cylinder');
+                platform.setAttribute('position', `0 ${hAR.toFixed(3)} 0`);
+                platform.setAttribute('radius', '0.045');
+                platform.setAttribute('height', '0.008');
+                platform.setAttribute('color', '#1e293b');
+                if (isUpright) {
+                    platform.setAttribute('rotation', '90 0 0');
+                }
+                launcherGroup.appendChild(platform);
+            } else {
+                const base = document.createElement('a-cylinder');
+                base.setAttribute('position', isUpright ? '0 0 0' : '0 0.004 0');
+                base.setAttribute('radius', '0.04');
+                base.setAttribute('height', '0.008');
+                base.setAttribute('color', '#1e293b');
+                if (isUpright) {
+                    base.setAttribute('rotation', '90 0 0');
+                }
+                launcherGroup.appendChild(base);
+            }
+
+            // Cannon Barrel Cylinder pointing along angle theta
+            const barrel = document.createElement('a-cylinder');
+            const barrelLen = 0.08;
+            const rotZ = model.inputs.angleDeg - 90; // Rotation around Z aligns default Y cylinder
+            const rad = (model.inputs.angleDeg * Math.PI) / 180;
+            const bCenterX = (barrelLen / 2) * Math.cos(rad);
+            const bCenterY = hAR + (barrelLen / 2) * Math.sin(rad);
+            barrel.setAttribute('position', `${bCenterX.toFixed(3)} ${bCenterY.toFixed(3)} 0`);
+            barrel.setAttribute('rotation', `0 0 ${rotZ.toFixed(1)}`);
+            barrel.setAttribute('radius', '0.016');
+            barrel.setAttribute('height', barrelLen.toFixed(3));
+            barrel.setAttribute('color', '#0284c7');
+            launcherGroup.appendChild(barrel);
+            root.appendChild(launcherGroup);
+
+            // 4. Landing Target Ring on Ground / Baseline
+            const targetGroup = document.createElement('a-entity');
+            targetGroup.setAttribute('position', `${xEnd.toFixed(3)} ${isUpright ? '0' : '0.005'} 0`);
+            const ring = document.createElement('a-ring');
+            ring.setAttribute('radius-inner', '0.03');
+            ring.setAttribute('radius-outer', '0.048');
+            ring.setAttribute('rotation', isUpright ? '0 0 0' : '-90 0 0');
+            ring.setAttribute('color', '#dc2626');
+            targetGroup.appendChild(ring);
+
+            const cross1 = document.createElement('a-cylinder');
+            cross1.setAttribute('rotation', '0 0 90');
+            cross1.setAttribute('radius', '0.0018');
+            cross1.setAttribute('height', '0.07');
+            cross1.setAttribute('color', '#dc2626');
+            targetGroup.appendChild(cross1);
+
+            const cross2 = document.createElement('a-cylinder');
+            cross2.setAttribute('rotation', isUpright ? '0 0 0' : '90 0 0');
+            cross2.setAttribute('radius', '0.0018');
+            cross2.setAttribute('height', '0.07');
+            cross2.setAttribute('color', '#dc2626');
+            targetGroup.appendChild(cross2);
+            root.appendChild(targetGroup);
+
+            // 5. Apex Indicator (for positive angle)
+            if (H > 0.05 && model.inputs.angleDeg > 0) {
+                const apexX = xStart + (model.vx * model.timeToPeak) * uniformScale;
+                const apexY = H * uniformScale;
+
+                const apexDot = document.createElement('a-sphere');
+                apexDot.setAttribute('position', `${apexX.toFixed(3)} ${apexY.toFixed(3)} 0`);
+                apexDot.setAttribute('radius', '0.014');
+                apexDot.setAttribute('color', '#ea580c');
+                root.appendChild(apexDot);
+
+                const dropLine = document.createElement('a-cylinder');
+                dropLine.setAttribute('position', `${apexX.toFixed(3)} ${(apexY / 2).toFixed(3)} 0`);
+                dropLine.setAttribute('radius', '0.0015');
+                dropLine.setAttribute('height', apexY.toFixed(3));
+                dropLine.setAttribute('color', '#ea580c');
+                dropLine.setAttribute('material', 'opacity: 0.6; transparent: true;');
+                root.appendChild(dropLine);
+            }
+
+            // 6. Three.js Trajectory Lines (Theoretical + Traversed Head)
+            const splineEntity = document.createElement('a-entity');
+            splineEntity.id = 'ar-spline-entity';
+            root.appendChild(splineEntity);
+
+            const threeParent = splineEntity.object3D;
+            const samples = model.samplePath(100);
+
+            // Theoretical dashed/translucent trajectory
+            const geomTheo = new THREE.BufferGeometry();
+            const posTheo = new Float32Array(samples.length * 3);
+            for (let i = 0; i < samples.length; i++) {
+                posTheo[i * 3] = xStart + (samples[i].x * uniformScale);
+                posTheo[i * 3 + 1] = samples[i].y * uniformScale;
+                posTheo[i * 3 + 2] = 0;
+            }
+            geomTheo.setAttribute('position', new THREE.BufferAttribute(posTheo, 3));
+            const matTheo = new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.55 });
+            const lineTheo = new THREE.Line(geomTheo, matTheo);
+            threeParent.add(lineTheo);
+
+            // Traversed active path
+            const geomTrav = new THREE.BufferGeometry();
+            const posTrav = new Float32Array((samples.length + 2) * 3);
+            geomTrav.setAttribute('position', new THREE.BufferAttribute(posTrav, 3));
+            geomTrav.setDrawRange(0, 0);
+            const matTrav = new THREE.LineBasicMaterial({ color: 0x1d4ed8, linewidth: 3 });
+            const lineTrav = new THREE.Line(geomTrav, matTrav);
+            threeParent.add(lineTrav);
+
+            // 7. 3D Projectile Sphere
+            const ball = document.createElement('a-sphere');
+            ball.id = 'ar-ball';
+            ball.setAttribute('position', `${xStart.toFixed(3)} ${hAR.toFixed(3)} 0`);
+            ball.setAttribute('radius', '0.022');
+            ball.setAttribute('color', '#2563eb');
+            ball.setAttribute('material', 'metalness: 0.35; roughness: 0.35;');
+            root.appendChild(ball);
+
+            currentSceneData = {
+                uniformScale,
+                xStart,
+                hAR,
+                samples,
+                ball,
+                geomTrav,
+                posTrav
+            };
+        }
+
+        // --- 3. Animation & Pause/Resume Pipeline ---
+        function updateBallPosition(pos) {
+            if (!currentSceneData) return;
+            const { xStart, uniformScale, ball, samples, geomTrav, posTrav } = currentSceneData;
+            const bx = xStart + (pos.x * uniformScale);
+            const by = pos.y * uniformScale;
+            ball.setAttribute('position', `${bx.toFixed(4)} ${by.toFixed(4)} 0`);
+
+            // Update traversed trajectory vertex positions
+            let count = 0;
+            for (let i = 0; i < samples.length; i++) {
+                if (samples[i].t <= pos.t) {
+                    posTrav[count * 3] = xStart + (samples[i].x * uniformScale);
+                    posTrav[count * 3 + 1] = samples[i].y * uniformScale;
+                    posTrav[count * 3 + 2] = 0;
+                    count++;
+                } else {
+                    break;
+                }
+            }
+            // Add exact current position as trajectory head
+            posTrav[count * 3] = bx;
+            posTrav[count * 3 + 1] = by;
+            posTrav[count * 3 + 2] = 0;
+            count++;
+
+            geomTrav.attributes.position.needsUpdate = true;
+            geomTrav.setDrawRange(0, count);
+        }
+
+        function launchARFlight() {
+            if (!isMarkerTracked || !currentModel) return;
+
+            ARAudio.init();
+            ARAudio.playWhoosh();
+
+            // Cancel any previous animation to prevent overlapping runs
+            if (animFrameId) {
+                cancelAnimationFrame(animFrameId);
+                animFrameId = null;
+            }
+
+            isFlightActive = true;
+            isTrackingPaused = false;
+            accumulatedTime = 0;
+            lastFrameTime = performance.now();
+
+            updateStatus('Flight in progress...', 'tracked');
+
+            // Handle zero-duration launch
+            if (currentModel.flightTime === 0) {
+                isFlightActive = false;
+                updateBallPosition(currentModel.getPositionAtTime(0));
+                updateStatus('Landed at launch point (0.00 m).', 'tracked');
+                return;
+            }
+
+            function frameStep(now) {
+                if (!isFlightActive) return;
+
+                if (isTrackingPaused) {
+                    // Do not advance simulated time when tracking is lost
+                    animFrameId = requestAnimationFrame(frameStep);
+                    return;
+                }
+
+                const dt = (now - lastFrameTime) / 1000;
+                lastFrameTime = now;
+                accumulatedTime += dt;
+
+                const curT = Math.min(accumulatedTime, currentModel.flightTime);
+                const pos = currentModel.getPositionAtTime(curT);
+                updateBallPosition(pos);
+
+                if (accumulatedTime >= currentModel.flightTime) {
+                    isFlightActive = false;
+                    updateBallPosition(currentModel.getPositionAtTime(currentModel.flightTime));
+                    ARAudio.playTick(450, 0.08);
+                    updateStatus(`Landed! Range: ${currentModel.range.toFixed(2)} m · Time: ${currentModel.flightTime.toFixed(2)} s`, 'tracked');
+                    return;
+                }
+
+                animFrameId = requestAnimationFrame(frameStep);
+            }
+
+            animFrameId = requestAnimationFrame(frameStep);
+        }
+
+        function resetARFlight() {
+            ARAudio.playTick(500, 0.05);
+
+            if (animFrameId) {
+                cancelAnimationFrame(animFrameId);
+                animFrameId = null;
+            }
+
+            isFlightActive = false;
+            isTrackingPaused = false;
+            accumulatedTime = 0;
+
+            if (currentSceneData && currentModel) {
+                const { xStart, hAR, ball, geomTrav } = currentSceneData;
+                ball.setAttribute('position', `${xStart.toFixed(4)} ${hAR.toFixed(4)} 0`);
+                geomTrav.setDrawRange(0, 0);
+            }
+
+            const orientLabel = currentOrientation === 'upright' ? 'Upright' : 'Tabletop';
+            updateStatus(
+                isMarkerTracked
+                    ? `Hiro marker tracked · ${orientLabel} ready`
+                    : `Looking for Hiro marker (${orientLabel})...`,
+                isMarkerTracked ? 'tracked' : 'searching'
+            );
+            updateLaunchBtn();
+        }
+
+        // --- 4. Marker Tracking & Status Management ---
+        function updateStatus(text, stateClass) {
+            const badge = document.getElementById('ar-status-badge');
+            const statusText = document.getElementById('ar-status-text');
+            if (badge && statusText) {
+                badge.className = `status-pill status-${stateClass}`;
+                statusText.textContent = text;
+            }
+        }
+
+        function updateLaunchBtn() {
+            const btn = document.getElementById('btn-ar-launch');
+            if (btn) {
+                btn.disabled = !isMarkerTracked;
+            }
+        }
+
+        function setupTrackingEvents() {
+            const marker = document.getElementById('hiro-marker');
+            if (!marker) return;
+
+            marker.addEventListener('markerFound', () => {
+                isMarkerTracked = true;
+                updateLaunchBtn();
+
+                if (isFlightActive && isTrackingPaused) {
+                    isTrackingPaused = false;
+                    lastFrameTime = performance.now();
+                    updateStatus('Marker reacquired · Resuming flight...', 'tracked');
+                } else if (!isFlightActive) {
+                    const orientLabel = currentOrientation === 'upright' ? 'Upright' : 'Tabletop';
+                    updateStatus(`Hiro marker tracked · ${orientLabel} ready`, 'tracked');
+                }
+            });
+
+            marker.addEventListener('markerLost', () => {
+                isMarkerTracked = false;
+                updateLaunchBtn();
+
+                if (isFlightActive && !isTrackingPaused) {
+                    isTrackingPaused = true;
+                    updateStatus('Tracking lost: flight paused. Point at marker.', 'paused');
+                } else if (!isFlightActive) {
+                    const orientLabel = currentOrientation === 'upright' ? 'Upright' : 'Tabletop';
+                    updateStatus(`Looking for Hiro marker (${orientLabel})...`, 'searching');
+                }
+            });
+        }
+
+        // --- 5. Navigation & UI Helpers ---
+        function backToLab() {
+            window.location.href = `index .html`;
+        }
+
+        function toggleHiroModal(show) {
+            const modal = document.getElementById('hiro-modal');
+            if (modal) modal.style.display = show ? 'flex' : 'none';
+        }
+
+        function toggleDrawer() {
+            const drawer = document.getElementById('ar-edit-drawer');
+            if (drawer) {
+                drawer.style.display = (drawer.style.display === 'none' || drawer.style.display === '') ? 'flex' : 'none';
+            }
+        }
+
+        function onOrientationChange(newOrient) {
+            if (newOrient !== 'upright' && newOrient !== 'tabletop') return;
+            if (newOrient === currentOrientation) return;
+
+            // Reset flight if active or completed, keeping current parameter values
+            resetARFlight();
+            currentOrientation = newOrient;
+
+            const selectEl = document.getElementById('select-orientation');
+            if (selectEl && selectEl.value !== currentOrientation) {
+                selectEl.value = currentOrientation;
+            }
+
+            if (window.THREE && document.getElementById('ar-tabletop-root') && currentModel) {
+                buildTabletopScene(currentModel);
+            }
+
+            const orientLabel = currentOrientation === 'upright' ? 'Upright' : 'Tabletop';
+            updateStatus(
+                isMarkerTracked
+                    ? `Hiro marker tracked · ${orientLabel} ready`
+                    : `Looking for Hiro marker (${orientLabel})...`,
+                isMarkerTracked ? 'tracked' : 'searching'
+            );
+        }
+
+        function applyDrawerInputs() {
+            const s = parseFloat(document.getElementById('input-speed').value);
+            const a = parseFloat(document.getElementById('input-angle').value);
+            const h = parseFloat(document.getElementById('input-height').value);
+            const orient = document.getElementById('select-orientation').value;
+
+            const validation = ProjectilePhysics.validateParams({ speed: s, angleDeg: a, height: h, gravity: 9.81 });
+            if (!validation.valid) {
+                alert(validation.error);
+                return;
+            }
+
+            resetARFlight();
+            currentInputs = { speed: s, angleDeg: a, height: h, gravity: 9.81 };
+            currentOrientation = (orient === 'tabletop') ? 'tabletop' : 'upright';
+            syncInputDisplays();
+            recalculatePhysics();
+            toggleDrawer();
+        }
+
+        // --- 6. Security Context & Camera Permission Diagnostics ---
+        function verifyEnvironment() {
+            // Check for Secure Context
+            if (!window.isSecureContext && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+                const banner = document.getElementById('ar-alert-banner');
+                banner.innerHTML = `
+                    <strong>⚠️ Insecure Context (HTTP):</strong>
+                    Mobile browsers require HTTPS or localhost to access the camera. Serve this app over HTTPS (e.g. using local-ssl-proxy, mkcert, or ngrok) or configure Chrome flags.
+                `;
+                banner.style.display = 'block';
+                updateStatus('Insecure HTTP: Camera blocked', 'error');
+            }
+
+            // Camera error listening
+            window.addEventListener('camera-error', (err) => {
+                const banner = document.getElementById('ar-alert-banner');
+                banner.innerHTML = `
+                    <strong>📷 Camera Access Blocked:</strong> Camera permission was denied. Tap the tune/lock icon in your mobile browser address bar &rarr; Permissions &rarr; Allow Camera, then refresh.
+                `;
+                banner.style.display = 'block';
+                updateStatus('Camera permission denied', 'error');
+            });
+        }
+
+        // --- 7. Initialization Lifecycle ---
+        window.addEventListener('DOMContentLoaded', () => {
+            initParametersFromURL();
+            verifyEnvironment();
+
+            const scene = document.querySelector('a-scene');
+            if (scene) {
+                if (scene.hasLoaded) {
+                    setupTrackingEvents();
+                    recalculatePhysics();
+                    updateStatus('Point camera at Hiro marker', 'searching');
+                } else {
+                    scene.addEventListener('loaded', () => {
+                        setupTrackingEvents();
+                        recalculatePhysics();
+                        updateStatus('Point camera at Hiro marker', 'searching');
+                    });
+                }
+            }
+        });
+    </script>
+</body>
+
+</html>

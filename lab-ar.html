@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>PhysiAR Lab</title>
+    <link rel="stylesheet" href="css/lab-ar.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@700&family=IBM+Plex+Mono:wght@600&family=Instrument+Sans:wght@400;600;700&display=swap">
+    <script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
+    <script src="https://raw.githack.com/AR-js-org/AR.js/3.4.5/aframe/build/aframe-ar.js"></script>
+    <script src="js/lab-ar-experiments.js" defer></script>
+    <script src="js/lab-ar.js" defer></script>
+</head>
+<body>
+    <div class="ar-overlay">
+        <header class="ar-header">
+            <div class="ar-row">
+                <a href="index%20.html" class="ar-btn">← Lab</a>
+                <div id="tracking" role="status" data-state="starting">Starting camera…</div>
+                <button id="show-marker" class="ar-btn" type="button">Marker</button>
+            </div>
+            <p id="camera-error" role="alert" hidden></p>
+        </header>
+
+        <section class="ar-card" aria-labelledby="experiment-title">
+            <h1 id="experiment-title">PhysiAR Lab</h1>
+            <div id="results" class="ar-results" aria-live="polite" aria-atomic="true"></div>
+            <details>
+                <summary>Adjust values &amp; orientation</summary>
+                <form id="settings">
+                    <div class="setting">
+                        <label for="orientation">Orientation</label>
+                        <select id="orientation">
+                            <option value="upright">Upright Marker</option>
+                            <option value="tabletop">Tabletop</option>
+                        </select>
+                    </div>
+                    <div id="experiment-inputs"></div>
+                    <button class="ar-btn" type="submit">Apply Changes</button>
+                </form>
+            </details>
+            <div class="ar-row">
+                <button id="run" class="ar-btn primary" type="button" disabled hidden></button>
+                <span id="circuit-state" role="status" hidden></span>
+                <button id="reset" class="ar-btn" type="button">Reset</button>
+            </div>
+            <div id="resistance-presets" class="ar-row" role="group" aria-label="Resistance" hidden>
+                <button class="ar-btn" type="button" value="100" aria-pressed="false">100 Ω</button>
+                <button class="ar-btn" type="button" value="200" aria-pressed="false">200 Ω</button>
+            </div>
+        </section>
+    </div>
+
+    <dialog id="marker-help">
+        <h2>Standard Hiro Marker</h2>
+        <p>Show the printed marker or display it on a second screen.</p>
+        <a target="_blank" rel="noopener" href="https://raw.githubusercontent.com/AR-js-org/AR.js/master/data/images/hiro.png">
+            <img width="160" src="https://raw.githubusercontent.com/AR-js-org/AR.js/master/data/images/hiro.png" alt="Open the official Hiro marker">
+        </a>
+        <form method="dialog"><button class="ar-btn">Close Marker Preview</button></form>
+    </dialog>
+
+    <a-scene embedded
+        arjs="sourceType: webcam; debugUIEnabled: false; detectionMode: mono_and_matrix; matrixCodeType: 3x3;"
+        vr-mode-ui="enabled: false"
+        renderer="logarithmicDepthBuffer: true; antialias: true; alpha: true; precision: medium;"
+        background="transparent: true" device-orientation-permission-ui="enabled: false">
+        <a-marker id="hiro-marker" preset="hiro" emitevents="true">
+            <a-entity id="apparatus-root" rotation="-90 0 0" position="0 0.02 0"></a-entity>
+        </a-marker>
+        <a-entity camera></a-entity>
+    </a-scene>
+</body>
+</html>

@@ -1,41 +1,183 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>High School Physics Laboratory</title>
-  <link rel="stylesheet" href="css/style.css">
+    <title>PhysiAR - Working Graph-Paper Physics Workbench</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@600;700&family=IBM+Plex+Mono:wght@400;500;600;700&family=Instrument+Sans:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
 </head>
+
 <body>
 
-    <div id="margin-notebook-label">CAHIER DE PHYSIQUE - SÉANCE N°3</div>
+    <!-- PhysiAR Lab Sheet Home Screen -->
+    <div id="main-menu-page" role="main" aria-label="PhysiAR Physics Experiment Lab Sheet">
+        <div class="lab-sheet">
+            <header class="sheet-header">
+                <div class="sheet-title-block">
+                    <h1 class="sheet-brand">PhysiAR</h1>
+                    <p class="sheet-subtitle">High-School Physics Instrument &amp; Augmented Reality Workbench</p>
+                </div>
+                <div class="sheet-meta-block">
+                    <span class="sheet-meta-code">LAB SHEET 01</span>
+                    <span class="sheet-meta-units">SI UNITS · g = 9.81 m/s²</span>
+                </div>
+            </header>
 
-    <!-- Page de Couverture principale du cahier -->
-    <div id="main-menu-page">
-        <div class="cover-notebook">
-            <h1 class="cover-title" id="cover-notebook-title">CAHIER DE LABORATOIRE</h1>
-            <p class="cover-sub" id="cover-notebook-sub">Let's explore physics together!</p>
-            
-            <div class="menu-options-container">
-                <button class="menu-card-btn" onclick="openPhysiqueView()">
-                    <span class="menu-card-label" id="menu-lbl-physique">I. Physique (Physics) Let's Play! ⚡</span>
-                    <span class="menu-card-status" id="menu-status-physique">Active Lab ⚡</span>
-                </button>
-                <button class="menu-card-btn" onclick="openElectricityView()">
-                    <span class="menu-card-label" id="menu-lbl-elec">II. Électricité (Electricity) Open Sandbox! 🔌</span>
-                    <span class="menu-card-status" style="color: var(--success); font-weight: bold;">Play Sandbox 🔌</span>
-                </button>
+            <div class="sheet-experiments-grid">
+                <!-- Primary Entry 1: Projectile Motion -->
+                <section class="sheet-entry" aria-labelledby="entry-proj-title">
+                    <div class="entry-header">
+                        <span class="entry-index">01 / KINEMATICS</span>
+                        <h2 id="entry-proj-title" class="entry-title">Projectile Motion</h2>
+                    </div>
+
+                    <!-- Plotted Parabolic Arc Diagram (SVG) -->
+                    <div class="entry-diagram" aria-hidden="true">
+                        <svg viewBox="0 0 320 130" width="100%" height="100%" role="presentation">
+                            <defs>
+                                <pattern id="proj-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+                                    <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#222421" stroke-opacity="0.1"
+                                        stroke-width="0.75" />
+                                </pattern>
+                            </defs>
+                            <rect x="28" y="10" width="276" height="98" fill="url(#proj-grid)" />
+                            <line x1="28" y1="108" x2="306" y2="108" stroke="#222421" stroke-width="1.5" />
+                            <line x1="28" y1="10" x2="28" y2="108" stroke="#222421" stroke-width="1.5" />
+                            <line x1="97" y1="108" x2="97" y2="112" stroke="#222421" stroke-width="1" />
+                            <line x1="166" y1="108" x2="166" y2="112" stroke="#222421" stroke-width="1" />
+                            <line x1="235" y1="108" x2="235" y2="112" stroke="#222421" stroke-width="1" />
+                            <line x1="24" y1="68" x2="28" y2="68" stroke="#222421" stroke-width="1" />
+                            <line x1="24" y1="28" x2="28" y2="28" stroke="#222421" stroke-width="1" />
+                            <line x1="28" y1="108" x2="72" y2="64" stroke="#2443A8" stroke-width="1.75"
+                                stroke-dasharray="4 3" />
+                            <path d="M 28 108 Q 152 -24 276 108" fill="none" stroke="#C43D2D" stroke-width="2.5" />
+                            <line x1="152" y1="42" x2="152" y2="108" stroke="#C43D2D" stroke-width="1"
+                                stroke-dasharray="3 3" />
+                            <circle cx="152" cy="42" r="3.5" fill="#C43D2D" />
+                            <circle cx="276" cy="108" r="4" fill="none" stroke="#C43D2D" stroke-width="1.5" />
+                            <circle cx="276" cy="108" r="1.5" fill="#C43D2D" />
+                            <circle cx="28" cy="108" r="4" fill="#2443A8" />
+                            <text x="152" y="34" text-anchor="middle" font-family="IBM Plex Mono, monospace"
+                                font-size="9" fill="#C43D2D" font-weight="600">H_max</text>
+                            <text x="276" y="122" text-anchor="middle" font-family="IBM Plex Mono, monospace"
+                                font-size="9" fill="#C43D2D" font-weight="600">R (m)</text>
+                            <text x="18" y="20" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="9"
+                                fill="#222421">y</text>
+                        </svg>
+                    </div>
+
+                    <p class="entry-desc">
+                        Plot 2D kinematics from speed, angle, and launch height. Measure flight time, peak height, and
+                        range on graph paper or project in camera-tracked AR.
+                    </p>
+
+                    <div class="entry-actions">
+                        <button type="button" class="sheet-btn sheet-btn-primary"
+                            onclick="openProjectileMotionFromHome()">
+                            Open Projectile Lab →
+                        </button>
+                    </div>
+                </section>
+
+                <!-- Primary Entry 2: Electricity & Circuits -->
+                <section class="sheet-entry" aria-labelledby="entry-elec-title">
+                    <div class="entry-header">
+                        <span class="entry-index">02 / DC CIRCUITS</span>
+                        <h2 id="entry-elec-title" class="entry-title">Electricity &amp; Circuits</h2>
+                    </div>
+
+                    <!-- Simple Circuit Diagram (SVG) -->
+                    <div class="entry-diagram" aria-hidden="true">
+                        <svg viewBox="0 0 320 130" width="100%" height="100%" role="presentation">
+                            <defs>
+                                <pattern id="elec-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+                                    <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#222421" stroke-opacity="0.1"
+                                        stroke-width="0.75" />
+                                </pattern>
+                            </defs>
+                            <rect x="20" y="10" width="280" height="108" fill="url(#elec-grid)" />
+                            <path
+                                d="M 60 32 L 118 32 M 148 32 L 182 32 M 234 32 L 260 32 L 260 54 M 260 84 L 260 100 L 60 100 L 60 74 M 60 58 L 60 32"
+                                fill="none" stroke="#222421" stroke-width="1.75" />
+                            <line x1="46" y1="58" x2="74" y2="58" stroke="#222421" stroke-width="2.2" />
+                            <line x1="52" y1="66" x2="68" y2="66" stroke="#222421" stroke-width="1.5" />
+                            <line x1="46" y1="74" x2="74" y2="74" stroke="#222421" stroke-width="2.2" />
+                            <text x="42" y="54" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="9"
+                                fill="#2443A8" font-weight="600">12V</text>
+                            <circle cx="118" cy="32" r="2.5" fill="#222421" />
+                            <circle cx="148" cy="32" r="2.5" fill="#222421" />
+                            <line x1="118" y1="32" x2="144" y2="20" stroke="#2443A8" stroke-width="1.75" />
+                            <polyline points="182,32 188,24 196,40 204,24 212,40 220,24 228,40 234,32" fill="none"
+                                stroke="#222421" stroke-width="1.75" />
+                            <text x="208" y="18" text-anchor="middle" font-family="IBM Plex Mono, monospace"
+                                font-size="9" fill="#222421">100 Ω</text>
+                            <circle cx="260" cy="69" r="14" fill="#F5F0E4" stroke="#222421" stroke-width="1.75" />
+                            <line x1="250" y1="59" x2="270" y2="79" stroke="#C43D2D" stroke-width="1.5" />
+                            <line x1="270" y1="59" x2="250" y2="79" stroke="#C43D2D" stroke-width="1.5" />
+                            <circle cx="160" cy="100" r="11" fill="#F5F0E4" stroke="#C43D2D" stroke-width="1.5" />
+                            <text x="160" y="103" text-anchor="middle" font-family="IBM Plex Mono, monospace"
+                                font-size="10" fill="#C43D2D" font-weight="700">A</text>
+                        </svg>
+                    </div>
+
+                    <p class="entry-desc">
+                        Wire DC sources, switches, resistors, lamps, and meters. Inspect series and parallel circuit
+                        laws, current, and power dissipation.
+                    </p>
+
+                    <div class="entry-actions circuit-entry-actions">
+                        <button type="button" class="sheet-btn sheet-btn-primary" onclick="openElectricityView()">
+                            Open Circuit Lab →
+                        </button>
+                        <a class="sheet-text-link" href="lab-ar.html?experiment=electricity">View Bench in AR</a>
+                    </div>
+                </section>
             </div>
+
+            <!-- Secondary Link & About/Credits -->
+            <footer class="sheet-footer">
+                <div class="sheet-secondary-row">
+                    <span class="sheet-secondary-label">Additional Apparatus:</span>
+                    <button type="button" class="sheet-text-link" onclick="openPhysiqueView()">
+                        Mechanics Sandbox (Inclined Plane, Springs &amp; Vectors) →
+                    </button>
+                </div>
+                <details class="mechanics-ar-picker">
+                    <summary class="sheet-btn sheet-btn-primary">Explore Mechanics in AR</summary>
+                    <nav aria-label="Mechanics AR experiments">
+                        <a class="sheet-btn" href="projectile-ar.html">Projectile Motion</a>
+                        <a class="sheet-btn" href="lab-ar.html?experiment=incline">Inclined Plane</a>
+                        <a class="sheet-btn" href="lab-ar.html?experiment=spring">Spring Mass</a>
+                        <a class="sheet-btn" href="lab-ar.html?experiment=two-force">Two-Force Equilibrium</a>
+                        <a class="sheet-btn" href="lab-ar.html?experiment=three-force">Three-Force Equilibrium</a>
+                        <a class="sheet-btn" href="lab-ar.html?experiment=moment">Moment Plate</a>
+                    </nav>
+                </details>
+                <!-- <div class="sheet-credits-row">
+                    <span><strong>About &amp; Credits:</strong> PhysiAR is built on <strong>AtlasPhysics</strong> ·
+                        Open-source physics laboratory</span>
+                    <span class="sep">·</span>
+                    <a href="LICENSE" target="_blank" rel="noopener" class="sheet-text-link">MIT License</a>
+                </div> -->
+            </footer>
         </div>
     </div>
 
     <!-- Fenêtre d'alerte pour section vide -->
     <div id="section-empty-modal" onclick="closeEmptySectionWarning()">
         <div class="empty-modal-card" onclick="event.stopPropagation()">
-            <h3 style="margin: 0 0 10px 0; font-size: 1.3rem;" id="lbl-empty-section-title">📝 Section vide</h3>
-            <p id="lbl-empty-section-desc" style="line-height: 1.5; font-size: 1rem; margin-bottom: 20px;">Oups! Cette section du cahier de laboratoire est vide pour le moment. Nous y ajouterons des expériences très bientôt !</p>
-            <button class="ui-btn" style="margin: 0 auto; box-shadow: 1px 2px 0px #ca8a04; border-color: #caca04;" onclick="closeEmptySectionWarning()">Ok</button>
+            <h3 style="margin: 0 0 10px 0; font-size: 1.3rem;" id="lbl-empty-section-title">📝 Section Coming Soon</h3>
+            <p id="lbl-empty-section-desc" style="line-height: 1.5; font-size: 1rem; margin-bottom: 20px;">This
+                laboratory section is currently empty. We will add experiments soon!</p>
+            <button class="ui-btn" style="margin: 0 auto; box-shadow: 1px 2px 0px #ca8a04; border-color: #caca04;"
+                onclick="closeEmptySectionWarning()">Ok</button>
         </div>
     </div>
 
@@ -43,33 +185,49 @@
     <div id="electricity-lab-view" role="application" aria-label="AtlasPhysics electricity circuit editor">
         <div class="top-navbar">
             <div class="nav-group">
-                <button class="ui-btn danger-zone" onclick="returnToMainMenuFromElec()" aria-label="Return to main menu">📁 <span>Menu Principal</span></button>
-                <button class="ui-btn" onclick="clearElectricityWorkspace()" aria-label="Clear the circuit">🗑️ <span>Tout effacer</span></button>
+                <button class="ui-btn danger-zone" onclick="returnToMainMenuFromElec()"
+                    aria-label="Return to experiment catalog">📁 <span>Catalog</span></button>
+                <button class="ui-btn" onclick="clearElectricityWorkspace()" aria-label="Clear the circuit">🗑️
+                    <span>Clear Circuit</span></button>
                 <div id="elec-settings-wrap">
-                    <button id="elec-settings-btn" class="ui-btn" type="button" onclick="toggleElecSettings(event)" aria-expanded="false" aria-controls="elec-toolbar" aria-label="Open circuit settings">⚙️ <span>Réglages</span></button>
+                    <button id="elec-settings-btn" class="ui-btn" type="button" onclick="toggleElecSettings(event)"
+                        aria-expanded="false" aria-controls="elec-toolbar" aria-label="Open circuit settings">⚙️
+                        <span>Settings</span></button>
                     <div id="elec-toolbar" role="group" aria-label="Circuit settings and tools" aria-hidden="true">
-                        <h3>Fonctions du circuit</h3>
-                        <button id="elec-undo-btn" class="ui-btn" type="button" onclick="undoCircuit()" title="Undo (Ctrl/⌘+Z)" aria-label="Undo">↶ <span>Annuler</span></button>
-                        <button id="elec-redo-btn" class="ui-btn" type="button" onclick="redoCircuit()" title="Redo (Ctrl/⌘+Y)" aria-label="Redo">↷ <span>Rétablir</span></button>
-                        <button id="elec-grid-btn" class="ui-btn" type="button" onclick="toggleElecGridSnap()" aria-pressed="true" title="Toggle grid snapping">⌗ <span>Grille</span></button>
-                        <button id="elec-flow-btn" class="ui-btn" type="button" onclick="toggleElecCurrentFlow()" aria-pressed="true" title="Toggle current visualization">➜ <span>Courant</span></button>
-                        <button id="elec-realistic-btn" class="ui-btn" type="button" onclick="toggleElecRealisticMode()" aria-pressed="false" title="Toggle realistic component failures">🔥 <span>Réaliste</span></button>
-                        <button id="elec-sound-btn" class="ui-btn" type="button" onclick="toggleElecSound()" aria-pressed="true" title="Toggle sound effects">🔊 <span>Son</span></button>
-                        <button class="ui-btn" type="button" onclick="resetElecCamera()" title="Center circuit camera">⊙ <span>Centrer</span></button>
-                        <button class="ui-btn" type="button" onclick="openElectricMissions()" title="Open electricity missions">🎯 <span>Missions</span></button>
-                        <div id="elec-camera-status"><span>Zoom du plan</span><span id="elec-camera-readout" aria-live="polite">100%</span></div>
+                        <h3>Circuit Tools</h3>
+                        <button id="elec-undo-btn" class="ui-btn" type="button" onclick="undoCircuit()"
+                            title="Undo (Ctrl/⌘+Z)" aria-label="Undo">↶ <span>Undo</span></button>
+                        <button id="elec-redo-btn" class="ui-btn" type="button" onclick="redoCircuit()"
+                            title="Redo (Ctrl/⌘+Y)" aria-label="Redo">↷ <span>Redo</span></button>
+                        <button id="elec-grid-btn" class="ui-btn" type="button" onclick="toggleElecGridSnap()"
+                            aria-pressed="true" title="Toggle grid snapping">⌗ <span>Grid</span></button>
+                        <button id="elec-flow-btn" class="ui-btn" type="button" onclick="toggleElecCurrentFlow()"
+                            aria-pressed="true" title="Toggle current visualization">➜ <span>Current</span></button>
+                        <button id="elec-realistic-btn" class="ui-btn" type="button" onclick="toggleElecRealisticMode()"
+                            aria-pressed="false" title="Toggle realistic component failures">🔥
+                            <span>Realistic</span></button>
+                        <button id="elec-sound-btn" class="ui-btn" type="button" onclick="toggleElecSound()"
+                            aria-pressed="true" title="Toggle sound effects">🔊 <span>Sound</span></button>
+                        <button class="ui-btn" type="button" onclick="resetElecCamera()" title="Center circuit camera">⊙
+                            <span>Center</span></button>
+                        <button class="ui-btn" type="button" onclick="openElectricMissions()"
+                            title="Open electricity missions">🎯 <span>Missions</span></button>
+                        <div id="elec-camera-status"><span>Canvas Zoom</span><span id="elec-camera-readout"
+                                aria-live="polite">100%</span></div>
                     </div>
                 </div>
             </div>
             <div class="nav-group">
-                <div style="background: var(--bg-modal); border: 2.5px solid var(--text); color: var(--text); padding: 8px 18px; border-radius: 12px; font-weight: bold; box-shadow: 3px 4px 0px var(--text);">
-                    🔌 Sandbox Électronique Circuit Explorer
+                <div
+                    style="background: var(--bg-modal); border: 2.5px solid var(--text); color: var(--text); padding: 8px 18px; border-radius: 12px; font-weight: bold; box-shadow: 3px 4px 0px var(--text);">
+                    🔌 Electronics Circuit Explorer Sandbox
                 </div>
             </div>
         </div>
 
         <!-- Pan-and-zoom circuit scene. Components and wires share one logical coordinate system. -->
-        <div id="elec-workspace" tabindex="0" aria-label="Circuit canvas. Click empty space while drawing to finish at a junction; click that junction to continue. Use the mouse wheel to zoom, Space and drag to pan, or drag a selection rectangle.">
+        <div id="elec-workspace" tabindex="0"
+            aria-label="Circuit canvas. Click empty space while drawing to finish at a junction; click that junction to continue. Use the mouse wheel to zoom, Space and drag to pan, or drag a selection rectangle.">
             <div id="elec-scene">
                 <div id="elec-grid-layer"></div>
                 <svg id="elec-wires-svg" width="3200" height="2200" aria-label="Circuit wires"></svg>
@@ -84,86 +242,106 @@
         </div>
 
         <div id="elec-analysis-panel">
-            <h3>Lois électriques</h3>
+            <h3>Circuit Laws & Analysis</h3>
             <div class="elec-meter-grid advanced">
-                <div class="elec-meter-cell">U<sub>G</sub><strong id="elec-val-u">12.0 V</strong></div>
+                <div class="elec-meter-cell">V<sub>source</sub><strong id="elec-val-u">12.0 V</strong></div>
                 <div class="elec-meter-cell">I<sub>total</sub><strong id="elec-val-i">0.00 A</strong></div>
                 <div class="elec-meter-cell">R<sub>eq</sub><strong id="elec-val-r">-- Ω</strong></div>
                 <div class="elec-meter-cell">P<sub>total</sub><strong id="elec-val-p">0.00 W</strong></div>
-                <div class="elec-meter-cell">E<sub>J</sub><strong id="elec-val-e">0.00 J</strong><small>since last edit</small></div>
-                <div class="elec-meter-cell">η<strong id="elec-val-eff">100%</strong><small>delivered/source</small></div>
+                <div class="elec-meter-cell">E<sub>J</sub><strong id="elec-val-e">0.00 J</strong><small>since last
+                        edit</small></div>
+                <div class="elec-meter-cell">η<strong id="elec-val-eff">100%</strong><small>delivered/source</small>
+                </div>
                 <div class="elec-meter-cell">Branches<strong id="elec-val-branches">0</strong></div>
                 <div class="elec-meter-cell">Topology<strong id="elec-val-topology">Open</strong></div>
             </div>
-            <div id="elec-law-note">Construisez un circuit fermé pour observer la loi d'Ohm, la loi des noeuds et les lois des tensions.</div>
+            <div id="elec-law-note">Build a closed circuit to observe Ohm's law, junction rules, and voltage laws.</div>
             <div id="elec-branch-list"></div>
-            <ul id="elec-validation-list" data-level="info" aria-live="polite"><li>Add a generator and a load, then close the loop.</li></ul>
+            <ul id="elec-validation-list" data-level="info" aria-live="polite">
+                <li>Add a generator and a load, then close the loop.</li>
+            </ul>
         </div>
 
         <!-- Armoire coulissante latérale droite -->
-        <aside id="elec-sidebar" aria-label="Composants électriques">
-            <button id="elec-sidebar-toggle" type="button" onclick="toggleElectricitySidebar()" aria-label="Ouvrir ou fermer les composants">🧰</button>
+        <aside id="elec-sidebar" aria-label="Electrical Components">
+            <button id="elec-sidebar-toggle" type="button" onclick="toggleElectricitySidebar()"
+                aria-label="Toggle components palette">🧰</button>
 
-            <h3 style="margin: 0; color: var(--accent); font-size: 1.15rem; border-bottom: 2px dashed var(--border); padding-bottom: 8px;">Composants</h3>
+            <h3
+                style="margin: 0; color: var(--accent); font-size: 1.15rem; border-bottom: 2px dashed var(--border); padding-bottom: 8px;">
+                Components</h3>
 
             <div id="elec-components-list">
-            
-            <div class="elec-component-item" onclick="createElectricComponent('generator')">
-                <svg width="32" height="32" viewBox="0 0 40 40" style="fill:none; stroke:var(--text); stroke-width:2.2;">
-                    <circle cx="20" cy="20" r="16" stroke-dasharray="4 2"/>
-                    <line x1="12" y1="20" x2="28" y2="20"/>
-                    <line x1="20" y1="12" x2="20" y2="28"/>
-                </svg>
-                <span>Générateur 12V</span>
-            </div>
-            <div class="elec-component-item" onclick="createElectricComponent('lamp')">
-                <svg width="32" height="32" viewBox="0 0 40 40" style="fill:none; stroke:var(--text); stroke-width:2.2;">
-                    <circle cx="20" cy="20" r="15"/>
-                    <line x1="9" y1="9" x2="31" y2="31"/>
-                    <line x1="9" y1="31" x2="31" y2="9"/>
-                </svg>
-                <span>Lampe Témoin</span>
-            </div>
-            <div class="elec-component-item" onclick="createElectricComponent('resistor')">
-                <svg width="32" height="32" viewBox="0 0 40 40" style="fill:none; stroke:var(--text); stroke-width:2.2;">
-                    <rect x="6" y="14" width="28" height="12" rx="2"/>
-                    <line x1="12" y1="14" x2="12" y2="26"/>
-                    <line x1="28" y1="14" x2="28" y2="26"/>
-                </svg>
-                <span>Résistance 100Ω</span>
-            </div>
-            <div class="elec-component-item" onclick="createElectricComponent('switch')">
-                <svg width="32" height="32" viewBox="0 0 40 40" style="fill:none; stroke:var(--text); stroke-width:2.2;">
-                    <circle cx="10" cy="20" r="3" fill="var(--text)"/>
-                    <circle cx="30" cy="20" r="3" fill="var(--text)"/>
-                    <line x1="12" y1="19" x2="28" y2="10"/>
-                </svg>
-                <span>Interrupteur (K)</span>
-            </div>
-            <div class="elec-component-item" onclick="createElectricComponent('ammeter')">
-                <svg width="32" height="32" viewBox="0 0 40 40" style="fill:none; stroke:var(--text); stroke-width:2.2;">
-                    <circle cx="20" cy="20" r="15"/>
-                    <text x="20" y="25" text-anchor="middle" font-size="16" fill="var(--text)" stroke="none" font-family="monospace">A</text>
-                </svg>
-                <span>Ampèremètre</span>
-            </div>
-            <div class="elec-component-item" onclick="createElectricComponent('voltmeter')">
-                <svg width="32" height="32" viewBox="0 0 40 40" style="fill:none; stroke:var(--text); stroke-width:2.2;">
-                    <circle cx="20" cy="20" r="15"/>
-                    <text x="20" y="25" text-anchor="middle" font-size="16" fill="var(--text)" stroke="none" font-family="monospace">V</text>
-                </svg>
-                <span>Voltmètre</span>
-            </div>
-            <div class="elec-component-item" onclick="createElectricComponent('fuse')">
-                <svg width="32" height="32" viewBox="0 0 40 40" style="fill:none; stroke:var(--text); stroke-width:2.2;">
-                    <line x1="4" y1="20" x2="11" y2="20"/><rect x="11" y="15" width="18" height="10" rx="4"/><line x1="29" y1="20" x2="36" y2="20"/>
-                </svg>
-                <span>Fusible 1A</span>
-            </div>
+
+                <div class="elec-component-item" onclick="createElectricComponent('generator')">
+                    <svg width="32" height="32" viewBox="0 0 40 40"
+                        style="fill:none; stroke:var(--text); stroke-width:2.2;">
+                        <circle cx="20" cy="20" r="16" stroke-dasharray="4 2" />
+                        <line x1="12" y1="20" x2="28" y2="20" />
+                        <line x1="20" y1="12" x2="20" y2="28" />
+                    </svg>
+                    <span>12V DC Source</span>
+                </div>
+                <div class="elec-component-item" onclick="createElectricComponent('lamp')">
+                    <svg width="32" height="32" viewBox="0 0 40 40"
+                        style="fill:none; stroke:var(--text); stroke-width:2.2;">
+                        <circle cx="20" cy="20" r="15" />
+                        <line x1="9" y1="9" x2="31" y2="31" />
+                        <line x1="9" y1="31" x2="31" y2="9" />
+                    </svg>
+                    <span>Indicator Lamp</span>
+                </div>
+                <div class="elec-component-item" onclick="createElectricComponent('resistor')">
+                    <svg width="32" height="32" viewBox="0 0 40 40"
+                        style="fill:none; stroke:var(--text); stroke-width:2.2;">
+                        <rect x="6" y="14" width="28" height="12" rx="2" />
+                        <line x1="12" y1="14" x2="12" y2="26" />
+                        <line x1="28" y1="14" x2="28" y2="26" />
+                    </svg>
+                    <span>100Ω Resistor</span>
+                </div>
+                <div class="elec-component-item" onclick="createElectricComponent('switch')">
+                    <svg width="32" height="32" viewBox="0 0 40 40"
+                        style="fill:none; stroke:var(--text); stroke-width:2.2;">
+                        <circle cx="10" cy="20" r="3" fill="var(--text)" />
+                        <circle cx="30" cy="20" r="3" fill="var(--text)" />
+                        <line x1="12" y1="19" x2="28" y2="10" />
+                    </svg>
+                    <span>Switch (S)</span>
+                </div>
+                <div class="elec-component-item" onclick="createElectricComponent('ammeter')">
+                    <svg width="32" height="32" viewBox="0 0 40 40"
+                        style="fill:none; stroke:var(--text); stroke-width:2.2;">
+                        <circle cx="20" cy="20" r="15" />
+                        <text x="20" y="25" text-anchor="middle" font-size="16" fill="var(--text)" stroke="none"
+                            font-family="monospace">A</text>
+                    </svg>
+                    <span>Ammeter</span>
+                </div>
+                <div class="elec-component-item" onclick="createElectricComponent('voltmeter')">
+                    <svg width="32" height="32" viewBox="0 0 40 40"
+                        style="fill:none; stroke:var(--text); stroke-width:2.2;">
+                        <circle cx="20" cy="20" r="15" />
+                        <text x="20" y="25" text-anchor="middle" font-size="16" fill="var(--text)" stroke="none"
+                            font-family="monospace">V</text>
+                    </svg>
+                    <span>Voltmeter</span>
+                </div>
+                <div class="elec-component-item" onclick="createElectricComponent('fuse')">
+                    <svg width="32" height="32" viewBox="0 0 40 40"
+                        style="fill:none; stroke:var(--text); stroke-width:2.2;">
+                        <line x1="4" y1="20" x2="11" y2="20" />
+                        <rect x="11" y="15" width="18" height="10" rx="4" />
+                        <line x1="29" y1="20" x2="36" y2="20" />
+                    </svg>
+                    <span>1A Fuse</span>
+                </div>
             </div>
 
-            <p style="font-size: 0.72rem; color: #64748b; font-style: italic; margin-top: auto; text-align: center; line-height: 1.3;">
-                Cliquez une borne, puis le plan pour poser un nœud. Le fil s'arrête ; recliquez le nœud pour continuer.
+            <p
+                style="font-size: 0.72rem; color: #64748b; font-style: italic; margin-top: auto; text-align: center; line-height: 1.3;">
+                Click a terminal, then click the canvas to place a junction. Click the junction again to continue
+                drawing the wire.
             </p>
         </aside>
 
@@ -184,55 +362,76 @@
     <div id="physics-lab-view">
         <div class="top-navbar">
             <div class="nav-group">
-                <button id="btn-settings" class="ui-btn" onclick="openSettings()">⚙️ <span id="lbl-nav-set">Settings</span></button>
-                <button id="btn-play-pause" class="ui-btn" onclick="togglePlayPause()">⏸️ <span id="lbl-play-pause">Pause</span></button>
+                <button class="ui-btn danger-zone" onclick="returnToMainMenu()"
+                    aria-label="Return to experiment catalog">📁 <span>Catalog</span></button>
+                <button id="btn-settings" class="ui-btn" onclick="openSettings()">⚙️ <span
+                        id="lbl-nav-set">Settings</span></button>
+                <button id="btn-play-pause" class="ui-btn" onclick="togglePlayPause()">⏸️ <span
+                        id="lbl-play-pause">Pause</span></button>
             </div>
             <div class="nav-group">
                 <!-- Bouton d'expériences regroupées -->
                 <div style="position: relative; display: inline-block; pointer-events: auto;">
                     <!-- Sous-menu horizontal dynamique pour les expériences complexes -->
-                    <div id="tools-submenu" style="display: none; flex-direction: row; gap: 8px; align-items: center; position: absolute; right: calc(100% + 12px); top: 50%; transform: translateY(-50%); z-index: 1000; animation: slideLeftFade 0.3s cubic-bezier(0.16, 1, 0.3, 1);">
+                    <div id="tools-submenu"
+                        style="display: none; flex-direction: row; gap: 8px; align-items: center; position: absolute; right: calc(100% + 12px); top: 50%; transform: translateY(-50%); z-index: 1000; animation: slideLeftFade 0.3s cubic-bezier(0.16, 1, 0.3, 1);">
+                        <!-- Projectile Motion -->
+                        <div id="btn-spawn-projectile" class="exp-btn-container projectile-btn-exp"
+                            onclick="openProjectileMotion(); event.stopPropagation();">
+                            <div class="exp-btn-icon">🚀</div>
+                            <div class="exp-btn-text" id="lbl-nav-projectile">Projectile Motion</div>
+                        </div>
                         <!-- Plan Incliné -->
-                        <div id="btn-spawn-ramp" class="exp-btn-container ramp-btn-exp" onclick="spawnInclinedPlane(); event.stopPropagation();">
+                        <div id="btn-spawn-ramp" class="exp-btn-container ramp-btn-exp"
+                            onclick="spawnInclinedPlane(); event.stopPropagation();">
                             <div class="exp-btn-icon">📈</div>
                             <div class="exp-btn-text" id="lbl-nav-ramp">Inclined Plane</div>
                         </div>
                         <!-- Ressort Hélicoïdal -->
-                        <div id="btn-spawn-spring" class="exp-btn-container spring-btn-exp" onclick="spawnSpringMass(); event.stopPropagation();">
+                        <div id="btn-spawn-spring" class="exp-btn-container spring-btn-exp"
+                            onclick="spawnSpringMass(); event.stopPropagation();">
                             <div class="exp-btn-icon">🧬</div>
                             <div class="exp-btn-text" id="lbl-nav-spring">Spring Mass</div>
                         </div>
                         <!-- Équilibre à deux forces -->
-                        <div id="btn-spawn-two-forces" class="exp-btn-container moment-btn-exp" onclick="spawnTwoForcePlate(); event.stopPropagation();">
+                        <div id="btn-spawn-two-forces" class="exp-btn-container moment-btn-exp"
+                            onclick="spawnTwoForcePlate(); event.stopPropagation();">
                             <div class="exp-btn-icon">⚖️</div>
                             <div class="exp-btn-text" id="lbl-nav-two-forces">Two-Force Plate</div>
                         </div>
                         <!-- Équilibre à trois forces (ADDED ONCE AGAIN SAFELY) -->
-                        <div id="btn-spawn-three-forces" class="exp-btn-container spring-btn-exp" onclick="spawnThreeForceExperiment(); event.stopPropagation();">
+                        <div id="btn-spawn-three-forces" class="exp-btn-container spring-btn-exp"
+                            onclick="spawnThreeForceExperiment(); event.stopPropagation();">
                             <div class="exp-btn-icon">📐</div>
                             <div class="exp-btn-text" id="lbl-nav-three-forces">Three-Force Equil.</div>
                         </div>
                         <!-- Plaque des Moments -->
-                        <div id="btn-spawn-moment" class="exp-btn-container moment-btn-exp" onclick="spawnMomentPlate(); event.stopPropagation();">
+                        <div id="btn-spawn-moment" class="exp-btn-container moment-btn-exp"
+                            onclick="spawnMomentPlate(); event.stopPropagation();">
                             <div class="exp-btn-icon">💿</div>
                             <div class="exp-btn-text" id="lbl-nav-moment">Moment Plate</div>
                         </div>
                     </div>
 
-                    <button id="btn-toggle-tools" class="ui-btn" onclick="toggleToolsMenu()">🛠️ <span id="lbl-nav-tools">Experiments</span></button>
+                    <button id="btn-toggle-tools" class="ui-btn" onclick="toggleToolsMenu()">🛠️ <span
+                            id="lbl-nav-tools">Experiments</span></button>
                 </div>
 
                 <!-- Boutons d'ajout d'objets unitaires basiques -->
-                <button id="btn-spawn-box" class="ui-btn" onclick="spawnObject('box')">📐 <span id="lbl-nav-box">Mass Block</span></button>
-                <button id="btn-spawn-circle" class="ui-btn" onclick="spawnObject('circle')">🔮 <span id="lbl-nav-ball">Sphere</span></button>
-                <button id="btn-clear" class="ui-btn danger-zone" onclick="clearEnvironment()">🗑️ <span id="lbl-nav-clear">Clear</span></button>
+                <button id="btn-spawn-box" class="ui-btn" onclick="spawnObject('box')">📐 <span id="lbl-nav-box">Mass
+                        Block</span></button>
+                <button id="btn-spawn-circle" class="ui-btn" onclick="spawnObject('circle')">🔮 <span
+                        id="lbl-nav-ball">Sphere</span></button>
+                <button id="btn-clear" class="ui-btn danger-zone" onclick="clearEnvironment()">🗑️ <span
+                        id="lbl-nav-clear">Clear</span></button>
             </div>
         </div>
 
         <div id="canvas-container"></div>
 
         <div id="graph-overlay">
-            <div style="font-size: 0.85rem; margin-bottom: 8px; font-weight: bold; color: var(--accent); display: flex; justify-content: space-between; align-items: center;" id="graph-header">
+            <div style="font-size: 0.85rem; margin-bottom: 8px; font-weight: bold; color: var(--accent); display: flex; justify-content: space-between; align-items: center;"
+                id="graph-header">
                 <span id="lbl-graph">Real-time Velocity Magnitude</span>
                 <span id="val-exact-speed" class="val-display" style="font-size: 0.8rem;">0.00 m/s</span>
             </div>
@@ -244,6 +443,85 @@
                 <div class="legend-item" style="color: var(--warn);">➡ <span id="leg-tension">Tension (T)</span></div>
             </div>
         </div>
+
+        <!-- Dedicated Projectile Motion Compact Instrument Strip -->
+        <div id="projectile-panel" class="proj-panel" style="display: none;" role="region"
+            aria-label="Projectile Motion Instrument Strip">
+            <div class="proj-panel-header">
+                <div class="proj-title-group">
+                    <h3 class="proj-title">Projectile Motion</h3>
+                    <span class="proj-subtitle">g = 9.81 m/s² · No air resistance</span>
+                </div>
+                <button type="button" class="proj-btn-close" onclick="closeProjectileMotion()"
+                    aria-label="Close Projectile Motion">✕</button>
+            </div>
+
+            <div id="proj-validation-msg" class="proj-validation-error" style="display: none;" role="alert"></div>
+
+            <div class="proj-instrument-strip">
+                <!-- Editable Inputs -->
+                <div class="proj-setup-grid">
+                    <div class="proj-input-group">
+                        <label for="proj-speed">Speed</label>
+                        <div class="proj-input-wrapper">
+                            <input id="proj-speed" type="number" step="0.5" min="0" max="300" value="10"
+                                aria-label="Launch Speed in meters per second">
+                            <span class="proj-unit-label">m/s</span>
+                        </div>
+                    </div>
+
+                    <div class="proj-input-group">
+                        <label for="proj-angle">Angle</label>
+                        <div class="proj-input-wrapper">
+                            <input id="proj-angle" type="number" step="1" min="0" max="90" value="45"
+                                aria-label="Launch Angle in degrees">
+                            <span class="proj-unit-label">°</span>
+                        </div>
+                    </div>
+
+                    <div class="proj-input-group">
+                        <label for="proj-height">Height</label>
+                        <div class="proj-input-wrapper">
+                            <input id="proj-height" type="number" step="0.5" min="0" max="200" value="0"
+                                aria-label="Launch Height in meters">
+                            <span class="proj-unit-label">m</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="proj-buttons-row">
+                    <button id="btn-proj-launch" class="ui-btn proj-launch-btn" type="button"
+                        onclick="launchProjectile()" aria-label="Launch projectile simulation">
+                        <span>Launch</span>
+                    </button>
+                    <button id="btn-proj-reset" class="ui-btn proj-reset-btn" type="button" onclick="resetProjectile()"
+                        aria-label="Reset simulation to origin">
+                        <span>Reset</span>
+                    </button>
+                    <button id="btn-proj-ar" class="ui-btn proj-ar-btn" type="button" onclick="openProjectileAR()"
+                        aria-label="Open in Augmented Reality">
+                        <span>View in AR</span>
+                    </button>
+                </div>
+
+                <!-- Measurements -->
+                <div class="proj-metrics-grid">
+                    <div class="proj-metric-card">
+                        <span class="proj-metric-name">Flight Time</span>
+                        <strong id="proj-metric-time" class="proj-metric-val">-- s</strong>
+                    </div>
+                    <div class="proj-metric-card">
+                        <span class="proj-metric-name">Peak Height</span>
+                        <strong id="proj-metric-height" class="proj-metric-val">-- m</strong>
+                    </div>
+                    <div class="proj-metric-card">
+                        <span class="proj-metric-name">Range</span>
+                        <strong id="proj-metric-range" class="proj-metric-val">-- m</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 
     <!-- Boîte de dialogue de Bienvenue -->
@@ -252,8 +530,11 @@
             <h1 class="welcome-title" id="welcome-title">Hey there! Welcome to PhysicsLab</h1>
             <p class="welcome-subtitle" id="welcome-sub">Want a quick tour to see how things work? It's super easy!</p>
             <div style="display: flex; justify-content: center; gap: 20px;">
-                <button class="ui-btn danger-zone" style="flex: 1; justify-content: center;" onclick="skipTutorial()"><span id="lbl-skip-btn">Nah, skip it</span></button>
-                <button class="ui-btn" style="flex: 1; justify-content: center; background: var(--accent); color: white; border-color: var(--accent); box-shadow: 2px 3px 0px rgba(0,0,0,0.2);" onclick="startTutorial()"><span id="lbl-start-btn">Sure, let's go!</span></button>
+                <button class="ui-btn danger-zone" style="flex: 1; justify-content: center;"
+                    onclick="skipTutorial()"><span id="lbl-skip-btn">Nah, skip it</span></button>
+                <button class="ui-btn"
+                    style="flex: 1; justify-content: center; background: var(--accent); color: white; border-color: var(--accent); box-shadow: 2px 3px 0px rgba(0,0,0,0.2);"
+                    onclick="startTutorial()"><span id="lbl-start-btn">Sure, let's go!</span></button>
             </div>
         </div>
     </div>
@@ -262,10 +543,15 @@
     <div id="welcome-page-missions">
         <div class="welcome-card" style="background: #fef08a; border-color: #ca8a04; box-shadow: 8px 10px 0px #ca8a04;">
             <h1 class="welcome-title" style="color: #a16207;" id="tut-comp-title">You did it! Tutorial complete! 🎉</h1>
-            <p class="welcome-subtitle" style="color: #713f12;" id="tut-comp-sub">Awesome! Ready to tackle your very first physics challenge?</p>
+            <p class="welcome-subtitle" style="color: #713f12;" id="tut-comp-sub">Awesome! Ready to tackle your very
+                first physics challenge?</p>
             <div style="display: flex; justify-content: center; gap: 20px;">
-                <button class="ui-btn" style="flex: 1; justify-content: center; border-color: #ca8a04; color: #713f12; background: #fffbeb;" onclick="closeMissionsOffer()"><span id="lbl-explore-btn">Just exploring!</span></button>
-                <button class="ui-btn" style="flex: 1; justify-content: center; background: var(--accent); color: white; border-color: var(--accent); box-shadow: 2px 3px 0px rgba(0,0,0,0.2);" onclick="openMissionsMenu()"><span id="lbl-go-missions">Bring it on!</span></button>
+                <button class="ui-btn"
+                    style="flex: 1; justify-content: center; border-color: #ca8a04; color: #713f12; background: #fffbeb;"
+                    onclick="closeMissionsOffer()"><span id="lbl-explore-btn">Just exploring!</span></button>
+                <button class="ui-btn"
+                    style="flex: 1; justify-content: center; background: var(--accent); color: white; border-color: var(--accent); box-shadow: 2px 3px 0px rgba(0,0,0,0.2);"
+                    onclick="openMissionsMenu()"><span id="lbl-go-missions">Bring it on!</span></button>
             </div>
         </div>
     </div>
@@ -275,30 +561,36 @@
         <div class="mission-select-card" onclick="event.stopPropagation()">
             <h2 id="lbl-homework-title">🎯 Fun Physics Challenges!</h2>
             <p class="subtitle" id="lbl-homework-sub">Pick a challenge and show off your physics skills:</p>
-            
+
             <div class="mission-item-row">
                 <div>
                     <div style="font-weight: bold;" id="lbl-m1-title">🎯 Challenge 1: The 5-Meter Mark</div>
-                    <div class="mission-item-desc" id="lbl-m1-desc">Drag a block so it lands right on the 5-meter line!</div>
+                    <div class="mission-item-desc" id="lbl-m1-desc">Drag a block so it lands right on the 5-meter line!
+                    </div>
                 </div>
-                <button class="ui-btn" style="padding: 6px 14px;" onclick="startMission(1)"><span id="lbl-m1-btn">Start</span></button>
+                <button class="ui-btn" style="padding: 6px 14px;" onclick="startMission(1)"><span
+                        id="lbl-m1-btn">Start</span></button>
             </div>
             <div class="mission-item-row">
                 <div>
                     <div style="font-weight: bold;" id="lbl-m2-title">🎯 Challenge 2: Speed Run!</div>
                     <div class="mission-item-desc" id="lbl-m2-desc">Get a block moving super fast—at least 10 m/s!</div>
                 </div>
-                <button class="ui-btn" style="padding: 6px 14px;" onclick="startMission(2)"><span id="lbl-m2-btn">Start</span></button>
+                <button class="ui-btn" style="padding: 6px 14px;" onclick="startMission(2)"><span
+                        id="lbl-m2-btn">Start</span></button>
             </div>
             <div class="mission-item-row">
                 <div>
                     <div style="font-weight: bold;" id="lbl-m3-title">🎯 Challenge 3: Stop on a Dime</div>
-                    <div class="mission-item-desc" id="lbl-m3-desc">Tweak the friction and ramp angle so your block takes exactly 3 seconds to slide to a stop!</div>
+                    <div class="mission-item-desc" id="lbl-m3-desc">Tweak the friction and ramp angle so your block
+                        takes exactly 3 seconds to slide to a stop!</div>
                 </div>
-                <button class="ui-btn" style="padding: 6px 14px;" onclick="startMission(3)"><span id="lbl-m3-btn">Start</span></button>
+                <button class="ui-btn" style="padding: 6px 14px;" onclick="startMission(3)"><span
+                        id="lbl-m3-btn">Start</span></button>
             </div>
 
-            <button class="ui-btn" style="width: 100%; justify-content: center; margin-top: 25px;" onclick="closeMissionsMenu()"><span id="lbl-close-homework">Close</span></button>
+            <button class="ui-btn" style="width: 100%; justify-content: center; margin-top: 25px;"
+                onclick="closeMissionsMenu()"><span id="lbl-close-homework">Close</span></button>
         </div>
     </div>
 
@@ -308,8 +600,13 @@
         <div class="mission-text" id="lbl-active-mission-desc">Go on, place your block at the 5-meter mark!</div>
         <div class="mission-status" id="lbl-active-mission-status">Current: 0.00m / Goal: 5.00m</div>
         <div style="display: flex; gap: 10px;">
-            <button class="ui-btn" style="flex: 1; padding: 6px; font-size: 0.85rem; box-shadow: 1px 2px 0px #ca8a04; border-color: #ca8a04; background: #fffbeb;" onclick="abandonMission()"><span id="lbl-abandon-btn">Give Up</span></button>
-            <button class="ui-btn" style="flex: 1; padding: 6px; font-size: 0.85rem; box-shadow: 1px 2px 0px #713f12; border-color: #713f12; background: #fef9c3;" id="btn-next-mission-congrats" onclick="nextMissionSuccess()"><span id="lbl-next-mission-congrats">Next up!</span></button>
+            <button class="ui-btn"
+                style="flex: 1; padding: 6px; font-size: 0.85rem; box-shadow: 1px 2px 0px #ca8a04; border-color: #ca8a04; background: #fffbeb;"
+                onclick="abandonMission()"><span id="lbl-abandon-btn">Give Up</span></button>
+            <button class="ui-btn"
+                style="flex: 1; padding: 6px; font-size: 0.85rem; box-shadow: 1px 2px 0px #713f12; border-color: #713f12; background: #fef9c3;"
+                id="btn-next-mission-congrats" onclick="nextMissionSuccess()"><span id="lbl-next-mission-congrats">Next
+                    up!</span></button>
         </div>
     </div>
 
@@ -317,12 +614,19 @@
     <div id="tutorial-blocker"></div>
     <div id="tutorial-card">
         <div style="font-weight: bold; font-size: 1.1rem; margin-bottom: 8px;" id="tutorial-step-header">Step 1!</div>
-        <div id="tutorial-text" style="font-size: 0.95rem; line-height: 1.4; margin-bottom: 15px;">Click "Mass Block" to create your very first object!</div>
+        <div id="tutorial-text" style="font-size: 0.95rem; line-height: 1.4; margin-bottom: 15px;">Click "Mass Block" to
+            create your very first object!</div>
         <div style="display: flex; gap: 8px; justify-content: space-between; align-items: center;">
-            <button class="ui-btn" style="padding: 4px 8px; font-size: 0.8rem; box-shadow: 1px 2px 0px #ca8a04; border-color: #ca8a04; background: #fffbeb;" onclick="abortTutorial()"><span id="lbl-tut-skip-btn">Skip</span></button>
+            <button class="ui-btn"
+                style="padding: 4px 8px; font-size: 0.8rem; box-shadow: 1px 2px 0px #ca8a04; border-color: #ca8a04; background: #fffbeb;"
+                onclick="abortTutorial()"><span id="lbl-tut-skip-btn">Skip</span></button>
             <div style="display: flex; gap: 4px;">
-                <button id="btn-tut-prev" class="ui-btn" style="padding: 4px 10px; font-size: 0.8rem; box-shadow: 1px 2px 0px #713f12; border-color: #713f12; background: #fef9c3;" onclick="prevTutorialStep()"><span id="lbl-tut-prev">Go Back</span></button>
-                <button id="btn-tut-next" class="ui-btn" style="padding: 4px 10px; font-size: 0.8rem; box-shadow: 1px 2px 0px #713f12; border-color: #713f12; background: #fef9c3;" onclick="nextTutorialStep()"><span id="lbl-tut-next">Got it!</span></button>
+                <button id="btn-tut-prev" class="ui-btn"
+                    style="padding: 4px 10px; font-size: 0.8rem; box-shadow: 1px 2px 0px #713f12; border-color: #713f12; background: #fef9c3;"
+                    onclick="prevTutorialStep()"><span id="lbl-tut-prev">Go Back</span></button>
+                <button id="btn-tut-next" class="ui-btn"
+                    style="padding: 4px 10px; font-size: 0.8rem; box-shadow: 1px 2px 0px #713f12; border-color: #713f12; background: #fef9c3;"
+                    onclick="nextTutorialStep()"><span id="lbl-tut-next">Got it!</span></button>
             </div>
         </div>
     </div>
@@ -338,10 +642,15 @@
     <div id="paused-menu-overlay">
         <div class="paused-card">
             <h2 id="lbl-paused-title" style="margin-bottom: 12px; color: var(--accent);">Time Frozen!</h2>
-            <p id="lbl-paused-desc" style="font-size: 1rem; color: var(--text-muted); margin-bottom: 25px; font-style: italic;">The physics world is on hold. Press resume when you're ready to unfreeze time!</p>
+            <p id="lbl-paused-desc"
+                style="font-size: 1rem; color: var(--text-muted); margin-bottom: 25px; font-style: italic;">The physics
+                world is on hold. Press resume when you're ready to unfreeze time!</p>
             <div style="display: flex; flex-direction: column; gap: 12px;">
-                <button class="ui-btn" style="width: 100%; justify-content: center; background: var(--accent); color: white; border-color: var(--accent); box-shadow: 2px 3px 0px rgba(0,0,0,0.25);" onclick="resumeSimulation()"><span id="lbl-resume-btn">Unfreeze Time</span></button>
-                <button class="ui-btn danger-zone" style="width: 100%; justify-content: center;" onclick="returnToMainMenu()"><span id="lbl-return-menu-btn">Back to cover page</span></button>
+                <button class="ui-btn"
+                    style="width: 100%; justify-content: center; background: var(--accent); color: white; border-color: var(--accent); box-shadow: 2px 3px 0px rgba(0,0,0,0.25);"
+                    onclick="resumeSimulation()"><span id="lbl-resume-btn">Unfreeze Time</span></button>
+                <button class="ui-btn danger-zone" style="width: 100%; justify-content: center;"
+                    onclick="returnToMainMenu()"><span id="lbl-return-menu-btn">Back to cover page</span></button>
             </div>
         </div>
     </div>
@@ -354,20 +663,30 @@
                     <h2 id="title-set">Laboratory Parameters</h2>
                     <div id="sub-set" class="subtitle">Adjust physics constants and environment options</div>
                 </div>
-                <button id="lang-toggle" class="ui-btn" style="padding: 8px 16px; font-size: 0.8rem; box-shadow: 1px 2px 0px var(--text-muted)" onclick="toggleLanguage()">Français</button>
+                <button id="lang-toggle" class="ui-btn"
+                    style="padding: 8px 16px; font-size: 0.8rem; box-shadow: 1px 2px 0px var(--text-muted); display: none;"
+                    onclick="toggleLanguage()">English</button>
             </div>
-            
+
             <div class="control-group">
-                <label><span id="lbl-grav">Gravity</span> <span id="val-grav" class="val-display">9.81 m/s²</span></label>
+                <label><span id="lbl-grav">Gravity</span> <span id="val-grav" class="val-display">9.81
+                        m/s²</span></label>
                 <input type="range" id="param-grav" min="0" max="25" step="0.1" value="9.81">
                 <div style="display: flex; gap: 8px; margin-top: 8px;" id="gravity-presets-group">
-                    <button class="ui-btn" style="padding: 4px 8px; font-size: 0.8rem; box-shadow: 1px 2px 0px var(--border);" onclick="setGravityPreset(1.62)">Moon 🌕</button>
-                    <button class="ui-btn" style="padding: 4px 8px; font-size: 0.8rem; box-shadow: 1px 2px 0px var(--border);" onclick="setGravityPreset(9.81)">Earth 🌍</button>
-                    <button class="ui-btn" style="padding: 4px 8px; font-size: 0.8rem; box-shadow: 1px 2px 0px var(--border);" onclick="setGravityPreset(3.71)">Mars 🔴</button>
+                    <button class="ui-btn"
+                        style="padding: 4px 8px; font-size: 0.8rem; box-shadow: 1px 2px 0px var(--border);"
+                        onclick="setGravityPreset(1.62)">Moon 🌕</button>
+                    <button class="ui-btn"
+                        style="padding: 4px 8px; font-size: 0.8rem; box-shadow: 1px 2px 0px var(--border);"
+                        onclick="setGravityPreset(9.81)">Earth 🌍</button>
+                    <button class="ui-btn"
+                        style="padding: 4px 8px; font-size: 0.8rem; box-shadow: 1px 2px 0px var(--border);"
+                        onclick="setGravityPreset(3.71)">Mars 🔴</button>
                 </div>
             </div>
             <div class="control-group">
-                <label><span id="lbl-rest">Restitution (Bounciness)</span> <span id="val-rest" class="val-display">0.20</span></label>
+                <label><span id="lbl-rest">Restitution (Bounciness)</span> <span id="val-rest"
+                        class="val-display">0.20</span></label>
                 <input type="range" id="param-rest" min="0" max="1" step="0.05" value="0.20">
             </div>
             <div class="control-group" id="control-group-friction">
@@ -375,105 +694,117 @@
                 <input type="range" id="param-fric" min="0" max="1" step="0.05" value="0.25">
             </div>
             <div class="control-group" id="control-group-angle">
-                <label><span id="lbl-angle">Ramp Angle</span> <span id="val-angle" class="val-display">30°</span></label>
+                <label><span id="lbl-angle">Ramp Angle</span> <span id="val-angle"
+                        class="val-display">30°</span></label>
                 <input type="range" id="param-angle" min="10" max="60" step="5" value="30">
             </div>
             <div class="control-group" id="control-group-mass">
-                <label><span id="lbl-mass">Block Mass</span> <span id="val-mass" class="val-display">2.00 kg</span></label>
+                <label><span id="lbl-mass">Block Mass</span> <span id="val-mass" class="val-display">2.00
+                        kg</span></label>
                 <input type="range" id="param-mass" min="0.5" max="10" step="0.1" value="2.00">
             </div>
             <div class="control-group" id="control-group-spring-k">
-                <label><span id="lbl-spring-k">Spring Stiffness (K)</span> <span id="val-spring-k" class="val-display">0.05</span></label>
+                <label><span id="lbl-spring-k">Spring Stiffness (K)</span> <span id="val-spring-k"
+                        class="val-display">0.05</span></label>
                 <input type="range" id="param-spring-k" min="0.01" max="0.3" step="0.01" value="0.05">
             </div>
 
             <div class="checkbox-group" id="control-group-ruler">
                 <input type="checkbox" id="param-show-ruler" checked>
-                <label for="param-show-ruler" style="margin: 0; cursor: pointer; font-size: 0.95rem;"><span id="lbl-show-ruler">Show Ground Ruler</span></label>
+                <label for="param-show-ruler" style="margin: 0; cursor: pointer; font-size: 0.95rem;"><span
+                        id="lbl-show-ruler">Show Ground Ruler</span></label>
             </div>
 
             <hr style="border: 0; border-top: 1.5px dashed var(--border); margin: 15px 0;">
-            <div style="font-weight: bold; margin-bottom: 10px; font-size: 0.95rem;" id="lbl-scholastic-tools">Academic Homework Exercises:</div>
+            <div style="font-weight: bold; margin-bottom: 10px; font-size: 0.95rem;" id="lbl-scholastic-tools">Academic
+                Homework Exercises:</div>
             <div style="display: flex; gap: 12px;">
-                <button class="ui-btn" style="flex: 1; justify-content: center; font-size: 0.85rem;" onclick="restartTutorialFromSettings()"><span id="lbl-restart-tut-btn">🔄 Restart Tutorial</span></button>
-                <button class="ui-btn" style="flex: 1; justify-content: center; font-size: 0.85rem; border-color: var(--accent); color: var(--accent);" onclick="openMissionsMenu()"><span id="lbl-start-missions-btn">Homework Missions</span></button>
+                <button class="ui-btn" style="flex: 1; justify-content: center; font-size: 0.85rem;"
+                    onclick="restartTutorialFromSettings()"><span id="lbl-restart-tut-btn">🔄 Restart
+                        Tutorial</span></button>
+                <button class="ui-btn"
+                    style="flex: 1; justify-content: center; font-size: 0.85rem; border-color: var(--accent); color: var(--accent);"
+                    onclick="openMissionsMenu()"><span id="lbl-start-missions-btn">Homework Missions</span></button>
             </div>
-            
+
             <div style="display: flex; gap: 12px; margin-top: 25px;">
-                <button id="btn-reset-settings" class="ui-btn danger-zone" style="flex: 1; justify-content: center;" onclick="resetSettings()"><span id="lbl-reset-settings-btn">Reset Settings</span></button>
-                <button class="ui-btn" style="flex: 1; justify-content: center; background: var(--accent); color: white; border-color: var(--accent); box-shadow: 2px 3px 0px rgba(0,0,0,0.35);" onclick="closeSettings()"><span id="lbl-close">Apply & Return to Lab</span></button>
+                <button id="btn-reset-settings" class="ui-btn danger-zone" style="flex: 1; justify-content: center;"
+                    onclick="resetSettings()"><span id="lbl-reset-settings-btn">Reset Settings</span></button>
+                <button class="ui-btn"
+                    style="flex: 1; justify-content: center; background: var(--accent); color: white; border-color: var(--accent); box-shadow: 2px 3px 0px rgba(0,0,0,0.35);"
+                    onclick="closeSettings()"><span id="lbl-close">Apply & Return to Lab</span></button>
             </div>
         </div>
     </div>
 
     <!-- ONE SINGLE CONSOLIDATED SCRIPT BLOCK PREVENTS PARSING COLLISION AND REFERENCE ERRORS -->
-<div id="component-properties-backdrop" role="presentation" aria-hidden="true">
-<section id="component-properties" role="dialog" aria-modal="true" aria-labelledby="prop-title" aria-describedby="prop-subtitle">
+    <div id="component-properties-backdrop" role="presentation" aria-hidden="true">
+        <section id="component-properties" role="dialog" aria-modal="true" aria-labelledby="prop-title"
+            aria-describedby="prop-subtitle">
 
-    <div class="prop-header">
+            <div class="prop-header">
 
-        <div id="prop-icon"></div>
+                <div id="prop-icon"></div>
 
-        <div>
-            <h2 id="prop-title">Component</h2>
-            <p id="prop-subtitle">Configuration</p>
-        </div>
+                <div>
+                    <h2 id="prop-title">Component</h2>
+                    <p id="prop-subtitle">Configuration</p>
+                </div>
 
+            </div>
+
+            <div class="prop-section">
+
+                <label id="prop-label" for="prop-value">Value</label>
+
+                <div class="prop-input-wrapper">
+                    <input id="prop-value" type="number">
+                    <span id="prop-unit"></span>
+                </div>
+
+                <label for="prop-voltage" style="margin-top:12px;">Voltage (V)</label>
+
+                <div class="prop-input-wrapper">
+                    <input id="prop-voltage" type="number">
+                    <span>V</span>
+                </div>
+
+                <label for="prop-current" style="margin-top:12px;">Current Limit (A)</label>
+
+                <div class="prop-input-wrapper">
+                    <input id="prop-current" type="number">
+                    <span>A</span>
+                </div>
+
+                <label for="prop-power" style="margin-top:12px;">Maximum Power (W)</label>
+
+                <div class="prop-input-wrapper">
+                    <input id="prop-power" type="number">
+                    <span>W</span>
+                </div>
+
+            </div>
+
+            <div class="prop-buttons">
+
+                <button id="prop-repair" class="ui-btn" type="button" onclick="repairCurrentElectricalComponent()"
+                    hidden>Repair</button>
+
+                <button class="btn-cancel" onclick="closeProperties()">
+                    Cancel
+                </button>
+
+                <button class="btn-save" onclick="saveProperties()">
+                    Save
+                </button>
+
+            </div>
+
+        </section>
     </div>
-
-    <div class="prop-section">
-
-        <label id="prop-label" for="prop-value">Value</label>
-
-        <div class="prop-input-wrapper">
-            <input id="prop-value" type="number">
-            <span id="prop-unit"></span>
-        </div>
-
-        <label for="prop-voltage" style="margin-top:12px;">Voltage (V)</label>
-
-        <div class="prop-input-wrapper">
-            <input id="prop-voltage" type="number">
-            <span>V</span>
-        </div>
-
-        <label for="prop-current" style="margin-top:12px;">Current Limit (A)</label>
-
-        <div class="prop-input-wrapper">
-            <input id="prop-current" type="number">
-            <span>A</span>
-        </div>
-
-        <label for="prop-power" style="margin-top:12px;">Maximum Power (W)</label>
-
-        <div class="prop-input-wrapper">
-            <input id="prop-power" type="number">
-            <span>W</span>
-        </div>
-
-    </div>
-
-    <div class="prop-buttons">
-
-        <button id="prop-repair" class="ui-btn" type="button" onclick="repairCurrentElectricalComponent()" hidden>Repair</button>
-
-        <button
-            class="btn-cancel"
-            onclick="closeProperties()">
-            Cancel
-        </button>
-
-        <button
-            class="btn-save"
-            onclick="saveProperties()">
-            Save
-        </button>
-
-    </div>
-
-</section>
-</div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
-<script src="js/main.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+    <script src="js/projectile-model.js"></script>
+    <script src="js/main.js"></script>
 </body>
+
 </html>
